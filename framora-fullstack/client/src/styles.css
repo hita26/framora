@@ -108,7 +108,7 @@ a {
 
 .brand-lockup .brand-full-logo {
   display: block;
-  width: clamp(200px, 30vw, 360px);
+  width: clamp(220px, 32vw, 440px);
   height: auto;
   max-width: 100%;
   object-fit: contain;
@@ -120,8 +120,8 @@ a {
   top: 0;
   left: 0;
   width: 100%;
-  min-height: clamp(84px, 10vw, 112px);
-  padding: env(safe-area-inset-top, 0px) clamp(18px, 5vw, 6vw) 0;
+  min-height: clamp(92px, 11vw, 128px);
+  padding: env(safe-area-inset-top, 0px) clamp(18px, 4.5vw, 5.5vw) 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -131,17 +131,15 @@ a {
 }
 
 .header .brand-lockup {
-  max-width: min(68vw, 360px);
+  max-width: min(70vw, 440px);
   flex-shrink: 1;
 }
 
 .header nav {
   display: flex;
-  gap: clamp(22px, 3vw, 38px);
+  gap: clamp(18px, 2.5vw, 34px);
 }
 
-.header nav a,
-.header-cta,
 .eyebrow,
 .hero-index,
 .hero-scroll,
@@ -152,6 +150,13 @@ footer,
 .publish-state {
   font-size: 10px;
   letter-spacing: .14em;
+  font-weight: 700;
+}
+
+.header nav a,
+.header-cta {
+  font-size: clamp(12px, 1.05vw, 15px);
+  letter-spacing: .12em;
   font-weight: 700;
 }
 
