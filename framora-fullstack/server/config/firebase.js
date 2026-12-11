@@ -7,6 +7,8 @@ const serviceAccount = process.env.FIREBASE_SERVICE_ACCOUNT
   ? JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT)
   : require(path.join(__dirname, "serviceAccountKey.json"));
 
-admin.initializeApp({ credential: admin.credential.cert(serviceAccount) });
+if (!admin.apps.length) {
+  admin.initializeApp({ credential: admin.credential.cert(serviceAccount) });
+}
 
 module.exports = { admin, db: admin.firestore(), auth: admin.auth() };
