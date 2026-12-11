@@ -108,7 +108,7 @@ a {
 
 .brand-lockup .brand-full-logo {
   display: block;
-  width: clamp(148px, 24vw, 260px);
+  width: clamp(200px, 30vw, 360px);
   height: auto;
   max-width: 100%;
   object-fit: contain;
@@ -120,7 +120,7 @@ a {
   top: 0;
   left: 0;
   width: 100%;
-  min-height: clamp(74px, 9vw, 92px);
+  min-height: clamp(84px, 10vw, 112px);
   padding: env(safe-area-inset-top, 0px) clamp(18px, 5vw, 6vw) 0;
   display: flex;
   align-items: center;
@@ -131,7 +131,7 @@ a {
 }
 
 .header .brand-lockup {
-  max-width: min(56vw, 260px);
+  max-width: min(68vw, 360px);
   flex-shrink: 1;
 }
 
