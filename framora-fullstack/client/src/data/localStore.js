@@ -1,4 +1,4 @@
-import { CURATED_PHOTOS, DEFAULT_CATEGORY_COVERS } from "./catalog";
+import { CURATED_PHOTOS, CURATED_VIDEOS, DEFAULT_CATEGORY_COVERS } from "./catalog";
 
 const KEYS = {
   projects: "framora_preview_projects_v1",
@@ -34,7 +34,7 @@ const DEFAULT_SETTINGS = {
   categoryThumbnails: { ...DEFAULT_CATEGORY_COVERS },
 };
 
-const SEED_PROJECTS = CURATED_PHOTOS.map((p) => ({
+const SEED_PROJECTS = [...CURATED_PHOTOS, ...CURATED_VIDEOS].map((p) => ({
   ...p,
   published: true,
   isSample: false,

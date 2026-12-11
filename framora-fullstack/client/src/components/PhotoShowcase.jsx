@@ -1,10 +1,12 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowUpRight, Camera, ChevronLeft, ChevronRight, MapPin, Maximize2, Sparkles, X } from "lucide-react";
 import { CURATED_PHOTOS, PHOTO_CATEGORIES, pad } from "../data/catalog";
 
 function PhotoLightbox({ items, activeIndex, onClose, onNavigate }) {
   const project = activeIndex !== null ? items[activeIndex] : null;
   const [slideIdx, setSlideIdx] = useState(0);
+  const [touchStartX, setTouchStartX] = useState(null);
+  const closeBtnRef = useRef(null);
 
   const albumImages = useMemo(() => {
     if (!project) return [];
@@ -20,8 +22,10 @@ function PhotoLightbox({ items, activeIndex, onClose, onNavigate }) {
 
   useEffect(() => {
     if (!project) return;
+    const prevFocus = document.activeElement;
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+    closeBtnRef.current?.focus();
     const onKey = (e) => {
       if (e.key === "Escape") onClose();
       if (e.key === "ArrowRight") {
@@ -43,6 +47,7 @@ function PhotoLightbox({ items, activeIndex, onClose, onNavigate }) {
     return () => {
       document.body.style.overflow = prev;
       window.removeEventListener("keydown", onKey);
+      if (prevFocus instanceof HTMLElement) prevFocus.focus();
     };
   }, [project, activeIndex, items.length, albumImages.length, slideIdx, onClose, onNavigate]);
 
@@ -52,11 +57,32 @@ function PhotoLightbox({ items, activeIndex, onClose, onNavigate }) {
   return (
     <div className="modal-backdrop photo-lightbox-backdrop" onClick={onClose}>
       <div className="photo-lightbox" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label={project.title}>
-        <button className="icon-button modal-close" aria-label="Close photo lightbox" onClick={onClose}>
+        <button ref={closeBtnRef} className="icon-button modal-close" aria-label="Close photo lightbox" onClick={onClose}>
           <X size={18} />
         </button>
 
-        <div className="lightbox-stage">
+        <div
+          className="lightbox-stage"
+          onTouchStart={(e) => setTouchStartX(e.changedTouches[0]?.clientX ?? null)}
+          onTouchEnd={(e) => {
+            if (touchStartX === null) return;
+            const endX = e.changedTouches[0]?.clientX ?? touchStartX;
+            const diff = touchStartX - endX;
+            setTouchStartX(null);
+            if (Math.abs(diff) < 42) return;
+            if (diff > 0) {
+              if (albumImages.length > 1 && slideIdx < albumImages.length - 1) {
+                setSlideIdx((s) => s + 1);
+              } else if (items.length > 1) {
+                onNavigate((activeIndex + 1) % items.length);
+              }
+            } else if (albumImages.length > 1 && slideIdx > 0) {
+              setSlideIdx((s) => s - 1);
+            } else if (items.length > 1) {
+              onNavigate((activeIndex - 1 + items.length) % items.length);
+            }
+          }}
+        >
           {items.length > 1 && (
             <button
               type="button"

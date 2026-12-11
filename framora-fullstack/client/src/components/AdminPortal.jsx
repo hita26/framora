@@ -154,11 +154,58 @@ function LiveCardPreview({ form }) {
   );
 }
 
+function ConfirmDialog({ dialog, onCancel }) {
+  useEffect(() => {
+    if (!dialog) return;
+    const onKey = (e) => {
+      if (e.key === "Escape") onCancel();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [dialog, onCancel]);
+
+  if (!dialog) return null;
+  return (
+    <div className="modal-backdrop confirm-backdrop" onClick={onCancel}>
+      <div
+        className="confirm-modal"
+        onClick={(e) => e.stopPropagation()}
+        role="alertdialog"
+        aria-modal="true"
+        aria-labelledby="confirm-dialog-title"
+      >
+        <span className="eyebrow">
+          <i /> CONFIRM ACTION
+        </span>
+        <h3 id="confirm-dialog-title">{dialog.title}</h3>
+        <p>{dialog.message}</p>
+        <div className="confirm-actions">
+          <button type="button" className="text-button confirm-cancel" onClick={onCancel}>
+            CANCEL
+          </button>
+          <button
+            type="button"
+            className="gold-button"
+            onClick={() => {
+              const run = dialog.onConfirm;
+              onCancel();
+              run?.();
+            }}
+          >
+            {dialog.confirmLabel || "CONFIRM"}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function Enquiries({ setNotice, localMode, onCountChange }) {
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [statusFilter, setStatusFilter] = useState("all");
   const [query, setQuery] = useState("");
+  const [confirmDialog, setConfirmDialog] = useState(null);
 
   async function load() {
     try {
@@ -189,18 +236,24 @@ function Enquiries({ setNotice, localMode, onCountChange }) {
     }
   }
 
-  async function remove(q) {
-    if (!confirm("Delete this enquiry?")) return;
-    try {
-      if (localMode) {
-        localStore.deleteEnquiry(q.id);
-      } else {
-        await api(`/enquiries/${q.id}`, { method: "DELETE" }, true);
-      }
-      await load();
-    } catch (e) {
-      setNotice(e.message);
-    }
+  function remove(q) {
+    setConfirmDialog({
+      title: "Delete enquiry?",
+      message: `Remove enquiry from ${q.name} (${q.phone})? This cannot be undone.`,
+      confirmLabel: "DELETE ENQUIRY",
+      onConfirm: async () => {
+        try {
+          if (localMode) {
+            localStore.deleteEnquiry(q.id);
+          } else {
+            await api(`/enquiries/${q.id}`, { method: "DELETE" }, true);
+          }
+          await load();
+        } catch (e) {
+          setNotice(e.message);
+        }
+      },
+    });
   }
 
   const fresh = items.filter((q) => !q.called).length;
@@ -319,6 +372,7 @@ function Enquiries({ setNotice, localMode, onCountChange }) {
           </p>
         )}
       </div>
+      <ConfirmDialog dialog={confirmDialog} onCancel={() => setConfirmDialog(null)} />
     </>
   );
 }
@@ -415,6 +469,7 @@ function AdminDashboard({ user, localMode = false, onLocalSignOut }) {
   const [tab, setTab] = useState("projects");
   const [filterType, setFilterType] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
+  const [confirmDialog, setConfirmDialog] = useState(null);
 
   async function load() {
     if (localMode) {
@@ -533,19 +588,25 @@ function AdminDashboard({ user, localMode = false, onLocalSignOut }) {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  async function remove(id) {
-    if (!confirm("Delete this project from Framora?")) return;
-    try {
-      if (localMode) {
-        localStore.deleteProject(id);
-      } else {
-        await api(`/projects/${id}`, { method: "DELETE" }, true);
-      }
-      await load();
-      setNotice("Project deleted.");
-    } catch (e) {
-      setNotice(e.message);
-    }
+  function remove(id) {
+    setConfirmDialog({
+      title: "Delete project?",
+      message: "Remove this project from Framora portfolio? This action cannot be undone.",
+      confirmLabel: "DELETE PROJECT",
+      onConfirm: async () => {
+        try {
+          if (localMode) {
+            localStore.deleteProject(id);
+          } else {
+            await api(`/projects/${id}`, { method: "DELETE" }, true);
+          }
+          await load();
+          setNotice("Project deleted.");
+        } catch (e) {
+          setNotice(e.message);
+        }
+      },
+    });
   }
 
   async function toggleField(p, field) {
@@ -580,10 +641,16 @@ function AdminDashboard({ user, localMode = false, onLocalSignOut }) {
   }
 
   function handleResetDemo() {
-    if (!confirm("Restore the default curated showcase items & covers?")) return;
-    localStore.resetDemo();
-    load();
-    setNotice("Curated showcase demo items restored.");
+    setConfirmDialog({
+      title: "Restore demo showcase?",
+      message: "Restore the default curated photo & video showcase items and studio covers?",
+      confirmLabel: "RESTORE DEMO",
+      onConfirm: () => {
+        localStore.resetDemo();
+        load();
+        setNotice("Curated showcase demo items restored.");
+      },
+    });
   }
 
   const photoCount = projects.filter((p) => p.mediaType === "photo").length;
@@ -1191,6 +1258,7 @@ function AdminDashboard({ user, localMode = false, onLocalSignOut }) {
           </form>
         )}
       </main>
+      <ConfirmDialog dialog={confirmDialog} onCancel={() => setConfirmDialog(null)} />
     </div>
   );
 }

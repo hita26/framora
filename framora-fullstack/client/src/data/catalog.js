@@ -173,3 +173,168 @@ export const DEFAULT_CATEGORY_COVERS = {
   "Promotional Reels": "/showcase/product-editorial.jpg",
   "Corporate & Business": "/showcase/architecture-hero.jpg",
 };
+
+// Curated studio preview films shown when no live videos exist in the database yet.
+export const CURATED_VIDEOS = [
+  {
+    id: "sample-video-1",
+    mediaType: "video",
+    title: "Midnight Coupe Reveal",
+    category: "Car Delivery",
+    location: "Ahmedabad Showroom",
+    gearOrFormat: "4K 60fps · Anamorphic Gimbal",
+    duration: "01:15",
+    description:
+      "Dynamic showroom delivery sequence pairing speed-ramped silhouettes, exhaust foley, and crisp macro badge reveals.",
+    videoUrl: "",
+    thumbnailUrl: "/showcase/automotive-stills.jpg",
+    featured: true,
+    isSample: true,
+  },
+  {
+    id: "sample-video-2",
+    mediaType: "video",
+    title: "The Udaipur Courtyard Vows",
+    category: "Pre-Wedding & All Functions",
+    location: "Udaipur, Rajasthan",
+    gearOrFormat: "4K Log · Dual-Cam Cinema",
+    duration: "03:40",
+    description:
+      "Intimate heritage wedding film woven with ambient ceremony audio, golden-hour portraits, and gentle orchestral pacing.",
+    videoUrl: "",
+    thumbnailUrl: "/showcase/wedding-stills.jpg",
+    featured: true,
+    isSample: true,
+  },
+  {
+    id: "sample-video-3",
+    mediaType: "video",
+    title: "Monolith Concrete & Light",
+    category: "Cinematography",
+    location: "Alibaug Coast",
+    gearOrFormat: "24fps Anamorphic · Natural Light",
+    duration: "02:05",
+    description:
+      "Architectural mood film tracing shifting coastal light across travertine walls, reflecting pools, and dusk interiors.",
+    videoUrl: "",
+    thumbnailUrl: "/showcase/architecture-hero.jpg",
+    featured: true,
+    isSample: true,
+  },
+  {
+    id: "sample-video-4",
+    mediaType: "video",
+    title: "Obsidian Horology Campaign",
+    category: "Promotional Reels",
+    location: "Framora Tabletop Stage",
+    gearOrFormat: "9:16 Vertical · Macro Probe Lens",
+    duration: "00:45",
+    description:
+      "High-retention commercial reel engineered for luxury product launches with kinetic cuts and tactile sound design.",
+    videoUrl: "",
+    thumbnailUrl: "/showcase/product-editorial.jpg",
+    featured: false,
+    isSample: true,
+  },
+  {
+    id: "sample-video-5",
+    mediaType: "video",
+    title: "Behind the Tungsten Frame",
+    category: "Corporate & Business",
+    location: "Mumbai Film Stage",
+    gearOrFormat: "4K Cinema · Multi-Track Audio",
+    duration: "02:30",
+    description:
+      "Founder story and studio brand documentary crafted for executive keynotes and flagship digital campaigns.",
+    videoUrl: "",
+    thumbnailUrl: "/showcase/cinema-frame.jpg",
+    featured: false,
+    isSample: true,
+  },
+];
+
+export const STUDIO_PACKAGES = [
+  {
+    code: "01",
+    name: "Editorial Stills",
+    tag: "PHOTOGRAPHY",
+    turnaround: "5–7 DAYS DELIVERY",
+    summary: "Sculpted full-frame photography for portraits, automotive deliveries, brands, and intimate celebrations.",
+    enquiryCategory: "Portraits & Editorial",
+    highlights: [
+      "Half-day or full-day on-location coverage",
+      "Curated color-graded high-res gallery",
+      "Archival retouching on hero frames",
+      "Private online delivery & print-ready exports",
+    ],
+  },
+  {
+    code: "02",
+    name: "4K Cinema & Reels",
+    tag: "VIDEOGRAPHY",
+    turnaround: "7–10 DAYS DELIVERY",
+    summary: "Anamorphic motion storytelling, car delivery reveals, and high-retention vertical reels with bespoke sound.",
+    enquiryCategory: "Cinematography",
+    highlights: [
+      "4K 10-bit cinema capture & stabilized rigs",
+      "Custom sound design & licensed music score",
+      "Main highlight film + 9:16 social cutdowns",
+      "Film-emulation color grading & titles",
+    ],
+  },
+  {
+    code: "03",
+    name: "Signature Dual Coverage",
+    tag: "MOST REQUESTED",
+    featured: true,
+    turnaround: "PRIORITY STUDIO DELIVERY",
+    summary: "Dedicated photography and cinematography crews working in unison for weddings, launches, and flagship events.",
+    enquiryCategory: "Photography & Videography Package",
+    highlights: [
+      "Synchronized stills + 4K multi-cam cinema team",
+      "48-hour sneak peek stills & teaser reel",
+      "Full edited gallery, documentary & highlight film",
+      "Pre-shoot creative direction & moodboarding",
+    ],
+  },
+];
+
+export const STUDIO_TESTIMONIALS = [
+  {
+    quote:
+      "Framora turned our Udaipur celebration into frames that still feel alive every time we watch them. Nothing felt staged — pure cinema.",
+    author: "Aarav & Meera",
+    context: "Destination Pre-Wedding & Wedding · Udaipur",
+  },
+  {
+    quote:
+      "Their car delivery reel hit the exact tone our showroom wanted — razor-sharp lighting, rich sound design, and next-day social cutdowns.",
+    author: "Rohan Mehta",
+    context: "Luxury Automotive Delivery · Ahmedabad",
+  },
+  {
+    quote:
+      "From tabletop macro stills to our founder film, the visual consistency elevated our entire product launch across print and Instagram.",
+    author: "Kavya Shah",
+    context: "Brand & Product Campaign · Mumbai",
+  },
+];
+
+export const STUDIO_FAQS = [
+  {
+    q: "How far in advance should we book a shoot?",
+    a: "For weddings and multi-day functions, 2–4 months ahead is ideal. Commercial, portrait, and car delivery shoots can usually be scheduled within 5–10 days depending on availability.",
+  },
+  {
+    q: "Do you travel outside Gujarat / India for shoots?",
+    a: "Yes. Our core team is based in India and regularly travels across Udaipur, Mumbai, Goa, Delhi, and international destinations for weddings and brand campaigns.",
+  },
+  {
+    q: "How long does editing and final delivery take?",
+    a: "Sneak-peek stills and teaser reels are shared within 48 hours for signature packages. Full photo galleries deliver in 5–7 days and full 4K films in 7–14 days.",
+  },
+  {
+    q: "Can we customize a photography + videography package?",
+    a: "Absolutely. Share your event dates, location, and deliverables in the enquiry form below and we will tailor a custom crew and timeline for you.",
+  },
+];

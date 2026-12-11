@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Link, Route, Routes } from "react-router-dom";
-import { ArrowUpRight, Camera, Film, Play, Sparkles } from "lucide-react";
+import { ArrowUpRight, Camera, Check, ChevronDown, Film, Play, Quote, Sparkles } from "lucide-react";
 import { api } from "./api";
 import { firebaseConfigured } from "./firebase";
 import { localStore } from "./data/localStore";
@@ -8,18 +8,27 @@ import {
   DEFAULT_INSTAGRAM,
   ENQUIRY_CATEGORIES,
   STUDIO_CAPABILITIES,
+  STUDIO_FAQS,
+  STUDIO_PACKAGES,
+  STUDIO_TESTIMONIALS,
 } from "./data/catalog";
 import { Header } from "./components/BrandHeader";
 import { PhotoShowcase } from "./components/PhotoShowcase";
 import { VideoModal, VideoShowcase } from "./components/VideoShowcase";
 import { Admin } from "./components/AdminPortal";
 
-function EnquiryForm() {
-  const [form, setForm] = useState({ name: "", category: "", phone: "", website: "" });
+function EnquiryForm({ preselectedCategory = "" }) {
+  const [form, setForm] = useState({ name: "", category: preselectedCategory, phone: "", website: "" });
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(null);
   const set = (k, v) => setForm((f) => ({ ...f, [k]: v }));
+
+  useEffect(() => {
+    if (!preselectedCategory) return;
+    setDone(null);
+    setForm((f) => ({ ...f, category: preselectedCategory }));
+  }, [preselectedCategory]);
 
   async function submit(e) {
     e.preventDefault();
@@ -107,6 +116,13 @@ function Home() {
   const [projects, setProjects] = useState([]);
   const [settings, setSettings] = useState({});
   const [selectedVideo, setSelectedVideo] = useState(null);
+  const [selectedCategory, setSelectedCategory] = useState("");
+  const [openFaq, setOpenFaq] = useState(0);
+
+  function selectEnquiryService(category) {
+    setSelectedCategory(category);
+    document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" });
+  }
 
   useEffect(() => {
     if (!firebaseConfigured) {
@@ -219,7 +235,113 @@ function Home() {
           liveVideos={liveVideos}
           settings={settings}
           onPlayVideo={setSelectedVideo}
+          selectedVideoOpen={Boolean(selectedVideo)}
         />
+
+        <section className="packages-section section-wrap" id="packages">
+          <div className="section-head">
+            <div>
+              <span className="eyebrow">
+                <i /> 03 / STUDIO PACKAGES
+              </span>
+              <h2>
+                TAILORED <em>COVERAGE.</em>
+              </h2>
+            </div>
+            <div className="section-head-note">
+              <p>
+                Transparent production tiers designed for intimate portraits, high-impact automotive deliveries, and multi-day weddings.
+              </p>
+            </div>
+          </div>
+
+          <div className="packages-grid">
+            {STUDIO_PACKAGES.map((pkg) => (
+              <article className={`package-card${pkg.featured ? " featured" : ""}`} key={pkg.code}>
+                <div className="package-top">
+                  <span className="eyebrow">
+                    <i /> {pkg.tag}
+                  </span>
+                  <span className="craft-num">{pkg.code}</span>
+                </div>
+                <h3>{pkg.name}</h3>
+                <p className="package-summary">{pkg.summary}</p>
+                <span className="package-turnaround">{pkg.turnaround}</span>
+                <ul className="package-list">
+                  {pkg.highlights.map((item) => (
+                    <li key={item}>
+                      <Check size={14} />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+                <button
+                  type="button"
+                  className={`round-link${pkg.featured ? " primary" : ""}`}
+                  onClick={() => selectEnquiryService(pkg.enquiryCategory)}
+                >
+                  INQUIRE THIS PACKAGE <ArrowUpRight size={15} />
+                </button>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        <section className="testimonials-section section-wrap" aria-label="Client words">
+          <div className="testimonials-head">
+            <span className="eyebrow">
+              <i /> CLIENT STORIES
+            </span>
+            <h2>
+              TRUSTED ON <em>SET &amp; BEYOND.</em>
+            </h2>
+          </div>
+          <div className="testimonials-grid">
+            {STUDIO_TESTIMONIALS.map((t) => (
+              <blockquote className="testimonial-card" key={t.author}>
+                <Quote size={18} className="testimonial-quote-icon" aria-hidden="true" />
+                <p>“{t.quote}”</p>
+                <div className="testimonial-author">
+                  <b>{t.author}</b>
+                  <span>{t.context}</span>
+                </div>
+              </blockquote>
+            ))}
+          </div>
+        </section>
+
+        <section className="faq-section section-wrap" id="faq">
+          <div className="faq-shell">
+            <div className="faq-intro">
+              <span className="eyebrow">
+                <i /> 04 / FREQUENT QUESTIONS
+              </span>
+              <h2>
+                BEFORE WE <em>ROLL.</em>
+              </h2>
+              <p>Everything you need to know about timelines, destination shoots, and custom coverage.</p>
+            </div>
+            <div className="faq-list">
+              {STUDIO_FAQS.map((item, idx) => {
+                const isOpen = openFaq === idx;
+                return (
+                  <div className={`faq-item${isOpen ? " open" : ""}`} key={item.q}>
+                    <button
+                      type="button"
+                      className="faq-trigger"
+                      aria-expanded={isOpen}
+                      onClick={() => setOpenFaq(isOpen ? -1 : idx)}
+                    >
+                      <span>{item.q}</span>
+                      <ChevronDown size={16} />
+                    </button>
+                    {isOpen && <p className="faq-answer">{item.a}</p>}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </section>
 
         <section className="statement">
           <span className="eyebrow">
@@ -235,7 +357,7 @@ function Home() {
         <section className="contact section-wrap" id="contact">
           <div>
             <span className="eyebrow">
-              <i /> 03 / BOOK YOUR SHOOT
+              <i /> 05 / BOOK YOUR SHOOT
             </span>
             <h2>
               HAVE A STORY
@@ -244,7 +366,7 @@ function Home() {
             </h2>
           </div>
           <div className="contact-right">
-            <EnquiryForm />
+            <EnquiryForm preselectedCategory={selectedCategory} />
             <div className="links">
               {settings.contactEmail && (
                 <a href={`mailto:${settings.contactEmail}`}>
@@ -276,7 +398,38 @@ function Home() {
         <Link to="/admin">ADMIN LOGIN</Link>
       </footer>
 
-      <VideoModal project={selectedVideo} close={() => setSelectedVideo(null)} />
+      <VideoModal
+        project={selectedVideo}
+        close={() => setSelectedVideo(null)}
+        onBookSimilar={selectEnquiryService}
+      />
+    </>
+  );
+}
+
+function NotFound() {
+  return (
+    <>
+      <Header />
+      <main className="not-found-page">
+        <div className="not-found-card">
+          <span className="eyebrow">
+            <i /> 404 · SCENE NOT FOUND
+          </span>
+          <h1>
+            OUT OF <em>FRAME.</em>
+          </h1>
+          <p>The page you requested does not exist or may have moved.</p>
+          <div className="not-found-actions">
+            <Link to="/" className="round-link primary">
+              RETURN TO STUDIO <ArrowUpRight size={15} />
+            </Link>
+            <a href="/#photography" className="round-link">
+              BROWSE GALLERY
+            </a>
+          </div>
+        </div>
+      </main>
     </>
   );
 }
@@ -286,7 +439,7 @@ export default function App() {
     <Routes>
       <Route path="/" element={<Home />} />
       <Route path="/admin/*" element={<Admin />} />
-      <Route path="*" element={<Home />} />
+      <Route path="*" element={<NotFound />} />
     </Routes>
   );
 }

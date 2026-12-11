@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Film, MapPin, Play, X } from "lucide-react";
+import { ArrowUpRight, Clock, Film, MapPin, Play, Sparkles, X } from "lucide-react";
 import {
+  CURATED_VIDEOS,
   DEFAULT_CATEGORY_COVERS,
   VIDEO_CATEGORIES,
   VIDEO_HUE,
@@ -8,11 +9,15 @@ import {
   pad,
 } from "../data/catalog";
 
-export function VideoModal({ project, close }) {
+export function VideoModal({ project, close, onBookSimilar }) {
+  const closeBtnRef = useRef(null);
+
   useEffect(() => {
     if (!project) return;
+    const prevFocus = document.activeElement;
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+    closeBtnRef.current?.focus();
     const onKey = (e) => {
       if (e.key === "Escape") close();
     };
@@ -20,34 +25,52 @@ export function VideoModal({ project, close }) {
     return () => {
       document.body.style.overflow = prev;
       window.removeEventListener("keydown", onKey);
+      if (prevFocus instanceof HTMLElement) prevFocus.focus();
     };
   }, [project, close]);
 
   if (!project) return null;
+  const hasVideo = Boolean(project.videoUrl);
+
   return (
     <div className="modal-backdrop" onClick={close}>
       <div className="project-modal" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label={project.title}>
-        <button className="icon-button modal-close" aria-label="Close video" onClick={close}>
+        <button ref={closeBtnRef} className="icon-button modal-close" aria-label="Close video" onClick={close}>
           <X size={18} />
         </button>
-        <video
-          src={project.videoUrl}
-          poster={project.thumbnailUrl || undefined}
-          controls
-          controlsList="nodownload noremoteplayback"
-          disablePictureInPicture
-          autoPlay
-          playsInline
-          onContextMenu={(e) => e.preventDefault()}
-          onDragStart={(e) => e.preventDefault()}
-        />
+        {hasVideo ? (
+          <video
+            src={project.videoUrl}
+            poster={project.thumbnailUrl || undefined}
+            controls
+            controlsList="nodownload noremoteplayback"
+            disablePictureInPicture
+            autoPlay
+            playsInline
+            onContextMenu={(e) => e.preventDefault()}
+            onDragStart={(e) => e.preventDefault()}
+          />
+        ) : (
+          <div className="storyboard-stage">
+            {project.thumbnailUrl ? (
+              <img src={project.thumbnailUrl} alt={project.title} />
+            ) : (
+              <div className="film-fallback">FRAMORA CINEMA</div>
+            )}
+            <div className="storyboard-overlay">
+              <span className="preview-badge">
+                <Sparkles size={12} /> STUDIO STORYBOARD PREVIEW · UPLOAD MP4 IN ADMIN
+              </span>
+            </div>
+          </div>
+        )}
         <div className="modal-copy">
           <span className="eyebrow">
             <i /> {project.category}
           </span>
           <h2>{project.title}</h2>
           {project.description && <p>{project.description}</p>}
-          {(project.location || project.gearOrFormat) && (
+          {(project.location || project.gearOrFormat || project.duration) && (
             <div className="lightbox-specs modal-specs">
               {project.location && (
                 <div className="spec-pill">
@@ -61,6 +84,27 @@ export function VideoModal({ project, close }) {
                   <span>{project.gearOrFormat}</span>
                 </div>
               )}
+              {project.duration && (
+                <div className="spec-pill">
+                  <Clock size={13} />
+                  <span>{project.duration}</span>
+                </div>
+              )}
+            </div>
+          )}
+          {!hasVideo && (
+            <div className="modal-actions">
+              <a
+                href="#contact"
+                className="round-link primary"
+                onClick={() => {
+                  onBookSimilar?.(project.category);
+                  window.dispatchEvent(new CustomEvent("framora:close-category"));
+                  close();
+                }}
+              >
+                BOOK A SIMILAR FILM <ArrowUpRight size={15} />
+              </a>
             </div>
           )}
         </div>
@@ -117,11 +161,16 @@ function CategoryCard({ i, name, count, active, onOpen, onHover, thumbnail }) {
 
 export function CategoryView({ index, projects, close, play, modalOpen }) {
   const [open, setOpen] = useState(false);
+  const backBtnRef = useRef(null);
+
   useEffect(() => {
+    const prevFocus = document.activeElement;
     requestAnimationFrame(() => requestAnimationFrame(() => setOpen(true)));
+    backBtnRef.current?.focus();
     document.body.style.overflow = "hidden";
     return () => {
       document.body.style.overflow = "";
+      if (prevFocus instanceof HTMLElement) prevFocus.focus();
     };
   }, []);
 
@@ -134,9 +183,9 @@ export function CategoryView({ index, projects, close, play, modalOpen }) {
   }, [modalOpen, close]);
 
   return (
-    <div className={`catview${open ? " open" : ""}`}>
+    <div className={`catview${open ? " open" : ""}`} role="dialog" aria-modal="true" aria-label={VIDEO_CATEGORIES[index]}>
       <div className="cv-bar">
-        <button type="button" className="cv-back" onClick={close}>
+        <button ref={backBtnRef} type="button" className="cv-back" onClick={close}>
           ← BACK TO VIDEOGRAPHY
         </button>
       </div>
@@ -175,14 +224,27 @@ export function CategoryView({ index, projects, close, play, modalOpen }) {
   );
 }
 
-export function VideoShowcase({ liveVideos, settings, onPlayVideo }) {
+export function VideoShowcase({ liveVideos, settings, onPlayVideo, selectedVideoOpen = false }) {
   const [cur, setCur] = useState(0);
   const [view, setView] = useState(null);
   const workScrollY = useRef(0);
 
-  const inCat = (i) => liveVideos.filter((p) => p.category === VIDEO_CATEGORIES[i]);
-  const featuredVideos = liveVideos.filter((v) => v.featured).slice(0, 3);
-  const reelSource = featuredVideos.length ? featuredVideos : liveVideos.slice(0, 3);
+  const usingPreview = liveVideos.length === 0;
+  const sourceVideos = usingPreview ? CURATED_VIDEOS : liveVideos;
+
+  useEffect(() => {
+    if (view === null) return;
+    const closeView = () => {
+      setView(null);
+      document.body.style.overflow = "";
+    };
+    window.addEventListener("framora:close-category", closeView);
+    return () => window.removeEventListener("framora:close-category", closeView);
+  }, [view]);
+
+  const inCat = (i) => sourceVideos.filter((p) => p.category === VIDEO_CATEGORIES[i]);
+  const featuredVideos = sourceVideos.filter((v) => v.featured).slice(0, 3);
+  const reelSource = featuredVideos.length ? featuredVideos : sourceVideos.slice(0, 3);
 
   function open(i) {
     workScrollY.current = window.scrollY;
@@ -226,6 +288,11 @@ export function VideoShowcase({ liveVideos, settings, onPlayVideo }) {
                 </span>
                 <b>{VIDEO_CATEGORIES[cur]}</b>
               </div>
+              {usingPreview && (
+                <span className="preview-badge">
+                  <Sparkles size={12} /> CURATED MOTION PREVIEW · UPLOAD MP4 IN ADMIN
+                </span>
+              )}
               {settings.showreelUrl && (
                 <button
                   type="button"
@@ -301,7 +368,7 @@ export function VideoShowcase({ liveVideos, settings, onPlayVideo }) {
           projects={inCat(view)}
           close={closeCategory}
           play={onPlayVideo}
-          modalOpen={false}
+          modalOpen={selectedVideoOpen}
         />
       )}
     </>

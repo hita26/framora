@@ -43,7 +43,8 @@ export function Header() {
         <nav aria-label="Primary navigation">
           <a href="/#photography">PHOTOGRAPHY</a>
           <a href="/#videography">VIDEOGRAPHY</a>
-          <a href="/#craft">STUDIO</a>
+          <a href="/#packages">PACKAGES</a>
+          <a href="/#faq">FAQ</a>
           <a href="/#contact">CONTACT</a>
         </nav>
         <div className="header-actions">
@@ -76,11 +77,17 @@ export function Header() {
           <a href="/#craft" onClick={() => setMenuOpen(false)}>
             <span>03</span> STUDIO CRAFT
           </a>
+          <a href="/#packages" onClick={() => setMenuOpen(false)}>
+            <span>04</span> PACKAGES
+          </a>
+          <a href="/#faq" onClick={() => setMenuOpen(false)}>
+            <span>05</span> FAQ
+          </a>
           <a href="/#contact" onClick={() => setMenuOpen(false)}>
-            <span>04</span> CONTACT
+            <span>06</span> CONTACT
           </a>
           <Link to="/admin" onClick={() => setMenuOpen(false)}>
-            <span>05</span> ADMIN PORTAL
+            <span>07</span> ADMIN PORTAL
           </Link>
           <a className="mobile-nav-cta" href="/#contact" onClick={() => setMenuOpen(false)}>
             BOOK A SHOOT <ArrowUpRight size={16} />
