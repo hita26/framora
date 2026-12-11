@@ -7,7 +7,7 @@ export function Brand({ className = "" }) {
     <Link to="/" className={`brand-lockup ${className}`} aria-label="Framora Visual Production Studio">
       <img
         className="brand-full-logo"
-        src="/7edb42ba-f2ba-4cab-86c2-3b511ec34ceb.png"
+        src="/framora-logo.png"
         alt="FRAMORA Visual Production Studio"
       />
     </Link>
