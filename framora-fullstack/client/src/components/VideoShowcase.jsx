@@ -8,6 +8,7 @@ import {
   VIDEO_ICO,
   pad,
 } from "../data/catalog";
+import { getHoverVideoPreviewUrl, optimizeImageUrl } from "../data/cloudinaryUrl";
 
 export function VideoModal({ project, close, onBookSimilar }) {
   const closeBtnRef = useRef(null);
@@ -31,10 +32,17 @@ export function VideoModal({ project, close, onBookSimilar }) {
 
   if (!project) return null;
   const hasVideo = Boolean(project.videoUrl);
+  const isVerticalReel = project.aspectRatio === "portrait";
 
   return (
     <div className="modal-backdrop" onClick={close}>
-      <div className="project-modal" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label={project.title}>
+      <div
+        className={`project-modal${isVerticalReel ? " vertical-reel" : ""}`}
+        onClick={(e) => e.stopPropagation()}
+        role="dialog"
+        aria-modal="true"
+        aria-label={project.title}
+      >
         <button ref={closeBtnRef} className="icon-button modal-close" aria-label="Close video" onClick={close}>
           <X size={18} />
         </button>
@@ -113,6 +121,23 @@ export function VideoModal({ project, close, onBookSimilar }) {
   );
 }
 
+function HoverVideoTile({ project, className, onClick, children }) {
+  const [hovering, setHovering] = useState(false);
+  const previewUrl = project.videoUrl ? getHoverVideoPreviewUrl(project.videoUrl) : "";
+
+  return (
+    <button
+      type="button"
+      className={className}
+      onClick={onClick}
+      onMouseEnter={() => previewUrl && setHovering(true)}
+      onMouseLeave={() => setHovering(false)}
+    >
+      {children(hovering ? previewUrl : "")}
+    </button>
+  );
+}
+
 function CategoryCard({ i, name, count, active, onOpen, onHover, thumbnail }) {
   const ref = useRef(null);
   useEffect(() => {
@@ -147,7 +172,7 @@ function CategoryCard({ i, name, count, active, onOpen, onHover, thumbnail }) {
       onFocus={() => onHover && onHover(i)}
       onClick={onOpen}
     >
-      {thumbnail && <img className="cc-image" src={thumbnail} alt="" aria-hidden="true" loading="lazy" />}
+      {thumbnail && <img className="cc-image" src={optimizeImageUrl(thumbnail, 900)} alt="" aria-hidden="true" loading="lazy" />}
       <span className="n">{pad(i + 1)}</span>
       <span className="ic">{VIDEO_ICO[i]}</span>
       <h3>{name}</h3>
@@ -324,22 +349,36 @@ export function VideoShowcase({ liveVideos, settings, onPlayVideo, selectedVideo
               </div>
               <div className="featured-films-grid">
                 {reelSource.map((v) => (
-                  <button type="button" className="film-tile" key={v.id} onClick={() => onPlayVideo(v)}>
-                    <div className="film-thumb">
-                      {v.thumbnailUrl ? (
-                        <img src={v.thumbnailUrl} alt={v.title} loading="lazy" />
-                      ) : (
-                        <div className="film-fallback">FRAMORA</div>
-                      )}
-                      <span className="film-play">
-                        <Play size={16} />
-                      </span>
-                    </div>
-                    <div className="film-copy">
-                      <span>{v.category}</span>
-                      <h4>{v.title}</h4>
-                    </div>
-                  </button>
+                  <HoverVideoTile project={v} className="film-tile" key={v.id} onClick={() => onPlayVideo(v)}>
+                    {(previewSrc) => (
+                      <>
+                        <div className="film-thumb">
+                          {v.thumbnailUrl ? (
+                            <img src={optimizeImageUrl(v.thumbnailUrl, 900)} alt={v.title} loading="lazy" />
+                          ) : (
+                            <div className="film-fallback">FRAMORA</div>
+                          )}
+                          {previewSrc && (
+                            <video
+                              className="hover-preview-video"
+                              src={previewSrc}
+                              autoPlay
+                              muted
+                              loop
+                              playsInline
+                            />
+                          )}
+                          <span className="film-play">
+                            <Play size={16} />
+                          </span>
+                        </div>
+                        <div className="film-copy">
+                          <span>{v.category}</span>
+                          <h4>{v.title}</h4>
+                        </div>
+                      </>
+                    )}
+                  </HoverVideoTile>
                 ))}
               </div>
             </div>

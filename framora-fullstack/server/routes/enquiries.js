@@ -23,17 +23,29 @@ const submitLimit = rateLimit({
 
 router.post("/", submitLimit, async (req, res) => {
   try {
-    const { name, category, phone, website } = req.body;
+    const { name, category, phone, shootDate = "", city = "", budget = "", website } = req.body;
     if (website) return res.status(201).json({ message: "Received" }); // honeypot for bots
     const cleanName = String(name || "").trim();
     const cleanPhone = String(phone || "").trim();
+    const cleanDate = String(shootDate || "").trim().slice(0, 40);
+    const cleanCity = String(city || "").trim().slice(0, 80);
+    const cleanBudget = String(budget || "").trim().slice(0, 60);
     const digits = cleanPhone.replace(/\D/g, "");
     if (!cleanName || cleanName.length > 80) return res.status(400).json({ message: "Please enter your name." });
     if (!allowedCategories.includes(category)) return res.status(400).json({ message: "Please select a category." });
     if (digits.length < 10 || digits.length > 15 || cleanPhone.length > 25) {
       return res.status(400).json({ message: "Please enter a valid contact number." });
     }
-    await enquiries.add({ name: cleanName, category, phone: cleanPhone, called: false, createdAt: new Date() });
+    await enquiries.add({
+      name: cleanName,
+      category,
+      phone: cleanPhone,
+      shootDate: cleanDate,
+      city: cleanCity,
+      budget: cleanBudget,
+      called: false,
+      createdAt: new Date(),
+    });
     res.status(201).json({ message: "Enquiry received" });
   } catch {
     res.status(500).json({ message: "Unable to send enquiry" });

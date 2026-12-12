@@ -5,10 +5,12 @@ import {
   ArrowUpRight,
   Camera,
   Check,
+  Copy,
   ExternalLink,
   Eye,
   EyeOff,
   Film,
+  Heart,
   Image as ImageIcon,
   LayoutDashboard,
   LogOut,
@@ -345,7 +347,12 @@ function Enquiries({ setNotice, localMode, onCountChange }) {
             <div className="admin-project qrow" key={q.id}>
               <div className="admin-project-info">
                 <h3>{q.name}</h3>
-                <span>Service: {q.category}</span>
+                <span>
+                  Service: {q.category}
+                  {q.city ? ` · ${q.city}` : ""}
+                  {q.shootDate ? ` · ${q.shootDate}` : ""}
+                  {q.budget ? ` · ${q.budget}` : ""}
+                </span>
                 <span>{when(q.createdAt)}</span>
               </div>
               <span className="q-ph">{q.phone}</span>
@@ -430,6 +437,246 @@ function AdminLogin({ onLogin }) {
         <p className="login-note">Authorized administrator only. Registration is disabled.</p>
       </form>
     </div>
+  );
+}
+
+function ClientGalleriesManager({ setNotice, localMode, setConfirmDialog }) {
+  const [galleries, setGalleries] = useState([]);
+  const [busy, setBusy] = useState(false);
+  const [form, setForm] = useState({
+    title: "",
+    clientName: "",
+    slug: "",
+    shootDate: "",
+    location: "",
+    passcode: "",
+    photos: [],
+  });
+
+  async function load() {
+    try {
+      const list = localMode ? localStore.getGalleries() : await api("/galleries/admin/all", {}, true);
+      setGalleries(Array.isArray(list) ? list : []);
+    } catch (e) {
+      setNotice(e.message);
+    }
+  }
+
+  useEffect(() => {
+    load();
+  }, [localMode]);
+
+  async function addPhotos(fileList) {
+    const files = Array.from(fileList || []);
+    if (!files.length) return;
+    setBusy(true);
+    try {
+      const uploaded = [];
+      for (const file of files) {
+        const url = await uploadMediaFile(file, localMode);
+        uploaded.push({
+          id: `f-${Date.now()}-${Math.random().toString(16).slice(2, 6)}`,
+          title: file.name.replace(/\.[^.]+$/, "").slice(0, 50) || "Studio Frame",
+          url,
+          favorite: false,
+        });
+      }
+      setForm((f) => ({ ...f, photos: [...f.photos, ...uploaded].slice(0, 80) }));
+      setNotice(`${uploaded.length} frame${uploaded.length > 1 ? "s" : ""} added to gallery.`);
+    } catch (e) {
+      setNotice(e.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function createGallery(e) {
+    e.preventDefault();
+    if (!form.photos.length) {
+      setNotice("Upload at least one photo for the client gallery.");
+      return;
+    }
+    setBusy(true);
+    try {
+      const slugBase = (form.slug || `${form.clientName}-${form.title}`)
+        .toLowerCase()
+        .trim()
+        .replace(/[^a-z0-9-]+/g, "-")
+        .replace(/^-+|-+$/g, "");
+      const payload = { ...form, slug: slugBase };
+      if (localMode) {
+        localStore.saveGallery(payload);
+      } else {
+        await api("/galleries", { method: "POST", body: JSON.stringify(payload) }, true);
+      }
+      setForm({ title: "", clientName: "", slug: "", shootDate: "", location: "", passcode: "", photos: [] });
+      await load();
+      setNotice(`Client gallery created! Share link: /gallery/${slugBase}`);
+    } catch (e) {
+      setNotice(e.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function removeGallery(g) {
+    setConfirmDialog({
+      title: "Delete client gallery?",
+      message: `Remove "${g.title}" for ${g.clientName}?`,
+      confirmLabel: "DELETE GALLERY",
+      onConfirm: async () => {
+        try {
+          if (localMode) {
+            localStore.deleteGallery(g.id);
+          } else {
+            await api(`/galleries/${g.id}`, { method: "DELETE" }, true);
+          }
+          await load();
+          setNotice("Client gallery deleted.");
+        } catch (e) {
+          setNotice(e.message);
+        }
+      },
+    });
+  }
+
+  function copyLink(slug) {
+    const url = `${window.location.origin}/gallery/${slug}`;
+    navigator.clipboard?.writeText(url).catch(() => {});
+    setNotice(`Copied link: ${url}`);
+  }
+
+  return (
+    <>
+      <form className="editor-card" onSubmit={createGallery}>
+        <div className="editor-heading">
+          <div>
+            <span className="eyebrow">PRIVATE PROOFING LINKS</span>
+            <h2>CREATE CLIENT DELIVERY GALLERY</h2>
+          </div>
+        </div>
+        <div className="form-grid">
+          <label>
+            Client name
+            <input
+              value={form.clientName}
+              onChange={(e) => setForm((f) => ({ ...f, clientName: e.target.value }))}
+              required
+              placeholder="e.g. Aarav & Meera"
+            />
+          </label>
+          <label>
+            Shoot / Album title
+            <input
+              value={form.title}
+              onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))}
+              required
+              placeholder="e.g. Udaipur Sangeet & Vows"
+            />
+          </label>
+          <label>
+            URL slug (optional)
+            <input
+              value={form.slug}
+              onChange={(e) => setForm((f) => ({ ...f, slug: e.target.value }))}
+              placeholder="e.g. aarav-meera-udaipur"
+            />
+          </label>
+          <label>
+            Shoot date (optional)
+            <input
+              type="date"
+              value={form.shootDate}
+              onChange={(e) => setForm((f) => ({ ...f, shootDate: e.target.value }))}
+            />
+          </label>
+          <label>
+            Location (optional)
+            <input
+              value={form.location}
+              onChange={(e) => setForm((f) => ({ ...f, location: e.target.value }))}
+              placeholder="e.g. Udaipur, Rajasthan"
+            />
+          </label>
+          <label>
+            Passcode (optional)
+            <input
+              value={form.passcode}
+              onChange={(e) => setForm((f) => ({ ...f, passcode: e.target.value }))}
+              placeholder="Leave blank for open link"
+            />
+          </label>
+          <div className="upload-field wide">
+            <span className="field-caption">GALLERY PHOTOS ({form.photos.length} ADDED)</span>
+            <MediaDropzone
+              label="Drop shoot photos or click to upload"
+              hint="Clients can view full-screen & shortlist favorites"
+              accept="image/*"
+              multiple
+              busy={busy}
+              onFiles={addPhotos}
+            />
+            {form.photos.length > 0 && (
+              <div className="gallery-chips">
+                {form.photos.map((p, idx) => (
+                  <span key={p.id} className="gallery-chip">
+                    <img src={p.url} alt="" />
+                    <button
+                      type="button"
+                      aria-label="Remove"
+                      onClick={() =>
+                        setForm((f) => ({ ...f, photos: f.photos.filter((_, i) => i !== idx) }))
+                      }
+                    >
+                      <X size={12} />
+                    </button>
+                  </span>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+        <button className="gold-button" disabled={busy}>
+          {busy ? "SAVING…" : "CREATE CLIENT GALLERY"} <Plus size={16} />
+        </button>
+      </form>
+
+      <div className="admin-list-head">
+        <h2>
+          CLIENT GALLERIES <span>{galleries.length}</span>
+        </h2>
+      </div>
+      <div className="admin-project-list">
+        {galleries.map((g) => {
+          const favs = (g.photos || []).filter((p) => p.favorite).length;
+          return (
+            <div className="admin-project" key={g.id}>
+              <div className="admin-thumb">
+                {g.photos?.[0]?.url ? <img src={g.photos[0].url} alt="" /> : <ImageIcon />}
+              </div>
+              <div className="admin-project-info">
+                <h3>{g.title}</h3>
+                <span>
+                  {g.clientName} · /gallery/{g.slug} · {(g.photos || []).length} frames ·{" "}
+                  <Heart size={11} style={{ verticalAlign: "middle", color: "var(--gold)" }} /> {favs} shortlisted
+                </span>
+              </div>
+              <div className="row-actions">
+                <button type="button" title="Copy client link" onClick={() => copyLink(g.slug)}>
+                  <Copy size={16} />
+                </button>
+                <a href={`/gallery/${g.slug}`} target="_blank" rel="noreferrer" title="Open gallery">
+                  <ExternalLink size={16} />
+                </a>
+                <button type="button" title="Delete gallery" onClick={() => removeGallery(g)}>
+                  <Trash2 size={16} />
+                </button>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </>
   );
 }
 
@@ -683,6 +930,9 @@ function AdminDashboard({ user, localMode = false, onLocalSignOut }) {
         <button type="button" className={tab === "projects" ? "selected" : ""} onClick={() => setTab("projects")}>
           <LayoutDashboard size={17} /> Portfolio Studio
         </button>
+        <button type="button" className={tab === "galleries" ? "selected" : ""} onClick={() => setTab("galleries")}>
+          <ImageIcon size={17} /> Client Galleries
+        </button>
         <button type="button" className={tab === "enquiries" ? "selected" : ""} onClick={() => setTab("enquiries")}>
           <Phone size={17} /> Enquiries
           {pendingEnquiries > 0 && <em className="sidebar-badge">{pendingEnquiries}</em>}
@@ -713,9 +963,11 @@ function AdminDashboard({ user, localMode = false, onLocalSignOut }) {
             <h1>
               {tab === "projects"
                 ? "PORTFOLIO STUDIO"
-                : tab === "enquiries"
-                  ? "CLIENT ENQUIRIES"
-                  : "SITE SETTINGS"}
+                : tab === "galleries"
+                  ? "CLIENT GALLERIES"
+                  : tab === "enquiries"
+                    ? "CLIENT ENQUIRIES"
+                    : "SITE SETTINGS"}
             </h1>
           </div>
           <div className="admin-top-actions">
@@ -741,6 +993,12 @@ function AdminDashboard({ user, localMode = false, onLocalSignOut }) {
 
         {tab === "enquiries" ? (
           <Enquiries setNotice={setNotice} localMode={localMode} onCountChange={setPendingEnquiries} />
+        ) : tab === "galleries" ? (
+          <ClientGalleriesManager
+            setNotice={setNotice}
+            localMode={localMode}
+            setConfirmDialog={setConfirmDialog}
+          />
         ) : tab === "projects" ? (
           <>
             <div className="telemetry-grid">

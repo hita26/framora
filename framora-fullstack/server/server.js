@@ -20,6 +20,7 @@ app.use("/api/projects", require("./routes/projects"));
 app.use("/api/uploads", require("./routes/uploads"));
 app.use("/api/settings", require("./routes/settings"));
 app.use("/api/enquiries", require("./routes/enquiries"));
+app.use("/api/galleries", require("./routes/galleries"));
 
 app.use((err, _req, res, _next) => {
   console.error(err);

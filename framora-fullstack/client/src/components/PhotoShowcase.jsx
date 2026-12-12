@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowUpRight, Camera, ChevronLeft, ChevronRight, MapPin, Maximize2, Sparkles, X } from "lucide-react";
 import { CURATED_PHOTOS, PHOTO_CATEGORIES, pad } from "../data/catalog";
+import { optimizeImageUrl } from "../data/cloudinaryUrl";
 
 function PhotoLightbox({ items, activeIndex, onClose, onNavigate }) {
   const project = activeIndex !== null ? items[activeIndex] : null;
@@ -184,7 +185,7 @@ export function PhotoShowcase({ livePhotos }) {
 
   return (
     <section className="photo-section section-wrap" id="photography">
-      <div className="section-head">
+      <div className="section-head reveal">
         <div>
           <span className="eyebrow">
             <i /> 01 / PHOTOGRAPHY &amp; STILLS
@@ -240,12 +241,13 @@ export function PhotoShowcase({ livePhotos }) {
             return (
               <button
                 type="button"
-                key={item.id}
+                key={`${activeCategory}-${item.id}`}
+                style={{ animationDelay: `${Math.min(idx, 8) * 55}ms` }}
                 className={`photo-card ${ratioClass}${item.featured ? " featured" : ""}`}
                 onClick={() => setLightboxIdx(idx)}
               >
                 <div className="photo-frame">
-                  <img src={cover} alt={item.title} loading="lazy" />
+                  <img src={optimizeImageUrl(cover, 1200)} alt={item.title} loading="lazy" />
                   <div className="photo-overlay">
                     <span className="photo-expand">
                       <Maximize2 size={14} />

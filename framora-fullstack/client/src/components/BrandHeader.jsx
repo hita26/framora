@@ -16,6 +16,28 @@ export function Brand({ className = "" }) {
 
 export function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const [progress, setProgress] = useState(0);
+
+  useEffect(() => {
+    let raf = 0;
+    const updateScroll = () => {
+      raf = 0;
+      const y = window.scrollY || 0;
+      setScrolled(y > 36);
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      setProgress(docHeight > 0 ? Math.min(1, Math.max(0, y / docHeight)) : 0);
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(updateScroll);
+    };
+    updateScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (raf) cancelAnimationFrame(raf);
+    };
+  }, []);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -38,7 +60,12 @@ export function Header() {
 
   return (
     <>
-      <header className="header">
+      <header className={`header${scrolled ? " scrolled" : ""}`}>
+        <span
+          className="scroll-progress"
+          style={{ transform: `scaleX(${progress})` }}
+          aria-hidden="true"
+        />
         <Brand />
         <nav aria-label="Primary navigation">
           <a href="/#photography">PHOTOGRAPHY</a>

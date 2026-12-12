@@ -4,6 +4,7 @@ const KEYS = {
   projects: "framora_preview_projects_v1",
   settings: "framora_preview_settings_v1",
   enquiries: "framora_preview_enquiries_v1",
+  galleries: "framora_preview_galleries_v1",
   session: "framora_preview_admin_session",
 };
 
@@ -39,6 +40,25 @@ const SEED_PROJECTS = [...CURATED_PHOTOS, ...CURATED_VIDEOS].map((p) => ({
   published: true,
   isSample: false,
 }));
+
+const SEED_GALLERIES = [
+  {
+    id: "gal-demo-1",
+    title: "Royal Courtyard Pre-Wedding",
+    clientName: "Aarav & Meera",
+    slug: "aarav-meera-udaipur",
+    shootDate: "2026-11-18",
+    location: "Udaipur, Rajasthan",
+    passcode: "",
+    photos: [
+      { id: "f1", title: "Courtyard Twilight 01", url: "/showcase/wedding-stills.jpg", favorite: true },
+      { id: "f2", title: "Portrait Chiaroscuro 02", url: "/showcase/portrait-editorial.jpg", favorite: false },
+      { id: "f3", title: "Villa Reflection 03", url: "/showcase/architecture-hero.jpg", favorite: true },
+      { id: "f4", title: "Details & Horology 04", url: "/showcase/product-editorial.jpg", favorite: false },
+    ],
+    createdAt: new Date().toISOString(),
+  },
+];
 
 export const localStore = {
   isSignedIn() {
@@ -105,13 +125,16 @@ export const localStore = {
   getEnquiries() {
     return readJson(KEYS.enquiries, []);
   },
-  addEnquiry({ name, category, phone }) {
+  addEnquiry({ name, category, phone, shootDate = "", city = "", budget = "" }) {
     const list = this.getEnquiries();
     const entry = {
       id: `enq-${Date.now()}`,
       name: name.trim(),
       category,
       phone: phone.trim(),
+      shootDate: String(shootDate || "").trim(),
+      city: String(city || "").trim(),
+      budget: String(budget || "").trim(),
       called: false,
       createdAt: new Date().toISOString(),
     };
@@ -129,9 +152,54 @@ export const localStore = {
     writeJson(KEYS.enquiries, next);
     return next;
   },
+  getGalleries() {
+    const stored = readJson(KEYS.galleries, null);
+    if (!stored) {
+      writeJson(KEYS.galleries, SEED_GALLERIES);
+      return SEED_GALLERIES;
+    }
+    return stored;
+  },
+  getGalleryBySlug(slug) {
+    const clean = String(slug || "").toLowerCase().trim();
+    return this.getGalleries().find((g) => g.slug === clean) || null;
+  },
+  saveGallery(gallery) {
+    const list = this.getGalleries();
+    const slug = String(gallery.slug || "")
+      .toLowerCase()
+      .trim()
+      .replace(/[^a-z0-9-]+/g, "-")
+      .replace(/^-+|-+$/g, "");
+    const created = {
+      ...gallery,
+      id: `gal-${Date.now()}`,
+      slug,
+      createdAt: new Date().toISOString(),
+    };
+    const next = [created, ...list.filter((g) => g.slug !== slug)];
+    writeJson(KEYS.galleries, next);
+    return created;
+  },
+  updateGalleryFavorites(slug, favoriteIds) {
+    const favSet = new Set((favoriteIds || []).map(String));
+    const next = this.getGalleries().map((g) =>
+      g.slug === slug
+        ? { ...g, photos: (g.photos || []).map((p) => ({ ...p, favorite: favSet.has(String(p.id)) })) }
+        : g
+    );
+    writeJson(KEYS.galleries, next);
+    return next.find((g) => g.slug === slug) || null;
+  },
+  deleteGallery(id) {
+    const next = this.getGalleries().filter((g) => g.id !== id);
+    writeJson(KEYS.galleries, next);
+    return next;
+  },
   resetDemo() {
     writeJson(KEYS.projects, SEED_PROJECTS);
     writeJson(KEYS.settings, DEFAULT_SETTINGS);
+    writeJson(KEYS.galleries, SEED_GALLERIES);
     return {
       projects: SEED_PROJECTS,
       settings: DEFAULT_SETTINGS,

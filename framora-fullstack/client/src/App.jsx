@@ -13,12 +13,22 @@ import {
   STUDIO_TESTIMONIALS,
 } from "./data/catalog";
 import { Header } from "./components/BrandHeader";
+import { BeforeAfterSlider } from "./components/BeforeAfterSlider";
+import { ClientGallery } from "./components/ClientGallery";
 import { PhotoShowcase } from "./components/PhotoShowcase";
 import { VideoModal, VideoShowcase } from "./components/VideoShowcase";
 import { Admin } from "./components/AdminPortal";
 
 function EnquiryForm({ preselectedCategory = "" }) {
-  const [form, setForm] = useState({ name: "", category: preselectedCategory, phone: "", website: "" });
+  const [form, setForm] = useState({
+    name: "",
+    category: preselectedCategory,
+    phone: "",
+    shootDate: "",
+    city: "",
+    budget: "",
+    website: "",
+  });
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(null);
@@ -96,6 +106,35 @@ function EnquiryForm({ preselectedCategory = "" }) {
           maxLength={25}
         />
       </label>
+      <div className="enq-row">
+        <label>
+          SHOOT DATE (OPTIONAL)
+          <input
+            type="date"
+            value={form.shootDate}
+            onChange={(e) => set("shootDate", e.target.value)}
+          />
+        </label>
+        <label>
+          CITY / VENUE (OPTIONAL)
+          <input
+            value={form.city}
+            onChange={(e) => set("city", e.target.value)}
+            placeholder="e.g. Ahmedabad / Udaipur"
+            maxLength={80}
+          />
+        </label>
+      </div>
+      <label>
+        APPROXIMATE BUDGET (OPTIONAL)
+        <select value={form.budget} onChange={(e) => set("budget", e.target.value)}>
+          <option value="">Select budget range</option>
+          <option value="Under ₹25,000">Under ₹25,000</option>
+          <option value="₹25,000 – ₹60,000">₹25,000 – ₹60,000</option>
+          <option value="₹60,000 – ₹1,50,000">₹60,000 – ₹1,50,000</option>
+          <option value="₹1,50,000+ (Multi-day / Commercial)">₹1,50,000+ (Multi-day / Commercial)</option>
+        </select>
+      </label>
       <input
         className="hp"
         tabIndex={-1}
@@ -123,6 +162,28 @@ function Home() {
     setSelectedCategory(category);
     document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" });
   }
+
+  useEffect(() => {
+    const targets = document.querySelectorAll(".reveal");
+    if (!targets.length) return;
+    if (!("IntersectionObserver" in window)) {
+      targets.forEach((el) => el.classList.add("revealed"));
+      return;
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("revealed");
+            io.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.1, rootMargin: "0px 0px -40px 0px" }
+    );
+    targets.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, []);
 
   useEffect(() => {
     if (!firebaseConfigured) {
@@ -214,8 +275,8 @@ function Home() {
 
         <section className="craft-band section-wrap" id="craft">
           <div className="craft-grid">
-            {STUDIO_CAPABILITIES.map((cap) => (
-              <article className="craft-card" key={cap.code}>
+            {STUDIO_CAPABILITIES.map((cap, i) => (
+              <article className="craft-card reveal" style={{ "--d": `${i * 80}ms` }} key={cap.code}>
                 <div className="craft-top">
                   <span className="eyebrow">
                     <i /> {cap.label}
@@ -227,6 +288,7 @@ function Home() {
               </article>
             ))}
           </div>
+          <BeforeAfterSlider />
         </section>
 
         <PhotoShowcase livePhotos={livePhotos} />
@@ -239,7 +301,7 @@ function Home() {
         />
 
         <section className="packages-section section-wrap" id="packages">
-          <div className="section-head">
+          <div className="section-head reveal">
             <div>
               <span className="eyebrow">
                 <i /> 03 / STUDIO PACKAGES
@@ -256,8 +318,12 @@ function Home() {
           </div>
 
           <div className="packages-grid">
-            {STUDIO_PACKAGES.map((pkg) => (
-              <article className={`package-card${pkg.featured ? " featured" : ""}`} key={pkg.code}>
+            {STUDIO_PACKAGES.map((pkg, i) => (
+              <article
+                className={`package-card reveal${pkg.featured ? " featured" : ""}`}
+                style={{ "--d": `${i * 90}ms` }}
+                key={pkg.code}
+              >
                 <div className="package-top">
                   <span className="eyebrow">
                     <i /> {pkg.tag}
@@ -288,7 +354,7 @@ function Home() {
         </section>
 
         <section className="testimonials-section section-wrap" aria-label="Client words">
-          <div className="testimonials-head">
+          <div className="testimonials-head reveal">
             <span className="eyebrow">
               <i /> CLIENT STORIES
             </span>
@@ -297,8 +363,8 @@ function Home() {
             </h2>
           </div>
           <div className="testimonials-grid">
-            {STUDIO_TESTIMONIALS.map((t) => (
-              <blockquote className="testimonial-card" key={t.author}>
+            {STUDIO_TESTIMONIALS.map((t, i) => (
+              <blockquote className="testimonial-card reveal" style={{ "--d": `${i * 90}ms` }} key={t.author}>
                 <Quote size={18} className="testimonial-quote-icon" aria-hidden="true" />
                 <p>“{t.quote}”</p>
                 <div className="testimonial-author">
@@ -312,7 +378,7 @@ function Home() {
 
         <section className="faq-section section-wrap" id="faq">
           <div className="faq-shell">
-            <div className="faq-intro">
+            <div className="faq-intro reveal">
               <span className="eyebrow">
                 <i /> 04 / FREQUENT QUESTIONS
               </span>
@@ -335,7 +401,11 @@ function Home() {
                       <span>{item.q}</span>
                       <ChevronDown size={16} />
                     </button>
-                    {isOpen && <p className="faq-answer">{item.a}</p>}
+                    <div className="faq-body" aria-hidden={!isOpen}>
+                      <div className="faq-body-inner">
+                        <p className="faq-answer">{item.a}</p>
+                      </div>
+                    </div>
                   </div>
                 );
               })}
@@ -438,6 +508,7 @@ export default function App() {
   return (
     <Routes>
       <Route path="/" element={<Home />} />
+      <Route path="/gallery/:slug" element={<ClientGallery />} />
       <Route path="/admin/*" element={<Admin />} />
       <Route path="*" element={<NotFound />} />
     </Routes>
