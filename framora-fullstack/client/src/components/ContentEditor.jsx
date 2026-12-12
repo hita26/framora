@@ -90,6 +90,30 @@ export function ContentEditor({ settings, onSaveContent, busy, setConfirmDialog 
       {subTab === "hero" && (
         <div className="form-grid">
           <label>
+            Nav link 1 (Photography)
+            <input value={draft.nav.photography} onChange={(e) => setGroup("nav", "photography", e.target.value)} />
+          </label>
+          <label>
+            Nav link 2 (Videography)
+            <input value={draft.nav.videography} onChange={(e) => setGroup("nav", "videography", e.target.value)} />
+          </label>
+          <label>
+            Nav link 3 (Packages)
+            <input value={draft.nav.packages} onChange={(e) => setGroup("nav", "packages", e.target.value)} />
+          </label>
+          <label>
+            Nav link 4 (FAQ)
+            <input value={draft.nav.faq} onChange={(e) => setGroup("nav", "faq", e.target.value)} />
+          </label>
+          <label>
+            Nav link 5 (Contact)
+            <input value={draft.nav.contact} onChange={(e) => setGroup("nav", "contact", e.target.value)} />
+          </label>
+          <label>
+            Header CTA button
+            <input value={draft.nav.cta} onChange={(e) => setGroup("nav", "cta", e.target.value)} />
+          </label>
+          <label>
             Hero eyebrow
             <input value={draft.hero.eyebrow} onChange={(e) => setGroup("hero", "eyebrow", e.target.value)} />
           </label>
@@ -229,6 +253,18 @@ export function ContentEditor({ settings, onSaveContent, busy, setConfirmDialog 
               Contact form intro
               <input value={draft.contact.formIntro} onChange={(e) => setGroup("contact", "formIntro", e.target.value)} />
             </label>
+            <label>
+              Contact submit button
+              <input value={draft.contact.submitLabel} onChange={(e) => setGroup("contact", "submitLabel", e.target.value)} />
+            </label>
+            <label>
+              Grading slider heading
+              <input value={draft.grading.headingPrefix} onChange={(e) => setGroup("grading", "headingPrefix", e.target.value)} />
+            </label>
+            <label>
+              Grading slider italic word
+              <input value={draft.grading.headingAccent} onChange={(e) => setGroup("grading", "headingAccent", e.target.value)} />
+            </label>
             <label className="wide">
               Footer copyright text
               <input value={draft.footer.copyright} onChange={(e) => setGroup("footer", "copyright", e.target.value)} />
@@ -247,6 +283,10 @@ export function ContentEditor({ settings, onSaveContent, busy, setConfirmDialog 
             <label>
               Packages italic word
               <input value={draft.packagesSection.headingAccent} onChange={(e) => setGroup("packagesSection", "headingAccent", e.target.value)} />
+            </label>
+            <label>
+              Package button label
+              <input value={draft.packagesSection.ctaLabel} onChange={(e) => setGroup("packagesSection", "ctaLabel", e.target.value)} />
             </label>
             <label className="wide">
               Packages description

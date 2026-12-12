@@ -2,19 +2,27 @@ import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowUpRight, Menu, X } from "lucide-react";
 
-export function Brand({ className = "" }) {
+export function Brand({ className = "", logoUrl = "" }) {
   return (
     <Link to="/" className={`brand-lockup ${className}`} aria-label="Framora Visual Production Studio">
       <img
         className="brand-full-logo"
-        src="/framora-logo.png"
+        src={logoUrl || "/framora-logo.png"}
         alt="FRAMORA Visual Production Studio"
       />
     </Link>
   );
 }
 
-export function Header() {
+export function Header({ logoUrl = "", navCopy }) {
+  const nav = {
+    photography: navCopy?.photography || "PHOTOGRAPHY",
+    videography: navCopy?.videography || "VIDEOGRAPHY",
+    packages: navCopy?.packages || "PACKAGES",
+    faq: navCopy?.faq || "FAQ",
+    contact: navCopy?.contact || "CONTACT",
+    cta: navCopy?.cta || "BOOK A SHOOT",
+  };
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [progress, setProgress] = useState(0);
@@ -66,17 +74,17 @@ export function Header() {
           style={{ transform: `scaleX(${progress})` }}
           aria-hidden="true"
         />
-        <Brand />
+        <Brand logoUrl={logoUrl} />
         <nav aria-label="Primary navigation">
-          <a href="/#photography">PHOTOGRAPHY</a>
-          <a href="/#videography">VIDEOGRAPHY</a>
-          <a href="/#packages">PACKAGES</a>
-          <a href="/#faq">FAQ</a>
-          <a href="/#contact">CONTACT</a>
+          <a href="/#photography">{nav.photography}</a>
+          <a href="/#videography">{nav.videography}</a>
+          <a href="/#packages">{nav.packages}</a>
+          <a href="/#faq">{nav.faq}</a>
+          <a href="/#contact">{nav.contact}</a>
         </nav>
         <div className="header-actions">
           <a className="header-cta" href="/#contact">
-            BOOK A SHOOT <ArrowUpRight size={15} />
+            {nav.cta} <ArrowUpRight size={15} />
           </a>
           <button
             type="button"
@@ -96,28 +104,28 @@ export function Header() {
             <i /> NAVIGATION
           </span>
           <a href="/#photography" onClick={() => setMenuOpen(false)}>
-            <span>01</span> PHOTOGRAPHY
+            <span>01</span> {nav.photography}
           </a>
           <a href="/#videography" onClick={() => setMenuOpen(false)}>
-            <span>02</span> VIDEOGRAPHY
+            <span>02</span> {nav.videography}
           </a>
           <a href="/#craft" onClick={() => setMenuOpen(false)}>
             <span>03</span> STUDIO CRAFT
           </a>
           <a href="/#packages" onClick={() => setMenuOpen(false)}>
-            <span>04</span> PACKAGES
+            <span>04</span> {nav.packages}
           </a>
           <a href="/#faq" onClick={() => setMenuOpen(false)}>
-            <span>05</span> FAQ
+            <span>05</span> {nav.faq}
           </a>
           <a href="/#contact" onClick={() => setMenuOpen(false)}>
-            <span>06</span> CONTACT
+            <span>06</span> {nav.contact}
           </a>
           <Link to="/admin" onClick={() => setMenuOpen(false)}>
             <span>07</span> ADMIN PORTAL
           </Link>
           <a className="mobile-nav-cta" href="/#contact" onClick={() => setMenuOpen(false)}>
-            BOOK A SHOOT <ArrowUpRight size={16} />
+            {nav.cta} <ArrowUpRight size={16} />
           </a>
         </div>
       </div>

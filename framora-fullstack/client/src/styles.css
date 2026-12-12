@@ -4524,4 +4524,55 @@ footer a:hover {
   letter-spacing: .12em;
   color: var(--gold);
 }
+
+.admin-project-wrap {
+  border-bottom: 1px solid var(--line);
+}
+
+.admin-project-wrap .admin-project {
+  border-bottom: 0;
+}
+
+.inline-quick-edit {
+  background: #14120f;
+  border: 1px solid #c9a87544;
+  padding: 18px;
+  margin-bottom: 16px;
+}
+
+.inline-quick-edit label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 11px;
+  color: #b8b1a6;
+  margin-bottom: 16px;
+}
+
+.inline-quick-edit input,
+.inline-quick-edit select,
+.inline-quick-edit textarea {
+  width: 100%;
+  background: #090909;
+  border: 1px solid #38342d;
+  color: #f5f1e9;
+  padding: 11px 12px;
+  outline: none;
+  border-radius: 0;
+}
+
+.inline-quick-edit input:focus,
+.inline-quick-edit select:focus,
+.inline-quick-edit textarea:focus {
+  border-color: var(--gold);
+}
+
+.inline-quick-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 6px;
+}
 }

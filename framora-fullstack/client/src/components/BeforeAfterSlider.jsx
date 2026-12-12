@@ -34,7 +34,12 @@ export function BeforeAfterSlider({ copy }) {
   const stageRef = useRef(null);
   const draggingRef = useRef(false);
 
-  const preset = PRESETS[presetIdx];
+  const customPresets = Array.isArray(copy?.presets) ? copy.presets : [];
+  const mergedPresets = PRESETS.map((base, idx) => ({
+    ...base,
+    ...(customPresets[idx] || {}),
+  }));
+  const preset = mergedPresets[presetIdx] || mergedPresets[0];
   const eyebrow = copy?.eyebrow || "COLOR SCIENCE & RETOUCHING";
   const headingPrefix = copy?.headingPrefix || "DRAG TO COMPARE";
   const headingAccent = copy?.headingAccent || "RAW vs GRADED.";
@@ -60,7 +65,7 @@ export function BeforeAfterSlider({ copy }) {
           </h3>
         </div>
         <div className="grade-presets" role="tablist" aria-label="Color grading presets">
-          {PRESETS.map((p, idx) => (
+          {mergedPresets.map((p, idx) => (
             <button
               type="button"
               key={p.id}

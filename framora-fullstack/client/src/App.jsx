@@ -22,7 +22,7 @@ const Admin = lazy(() =>
   import("./components/AdminPortal").then((m) => ({ default: m.Admin }))
 );
 
-function EnquiryForm({ preselectedCategory = "", formIntro = "" }) {
+function EnquiryForm({ preselectedCategory = "", formIntro = "", submitLabel = "SEND ENQUIRY ↗" }) {
   const [form, setForm] = useState({
     name: "",
     category: preselectedCategory,
@@ -151,7 +151,7 @@ function EnquiryForm({ preselectedCategory = "", formIntro = "" }) {
       />
       {error && <p className="err">{error}</p>}
       <button className="send" disabled={busy}>
-        {busy ? "SENDING…" : "SEND ENQUIRY ↗"}
+        {busy ? "SENDING…" : submitLabel}
       </button>
     </form>
   );
@@ -223,7 +223,7 @@ function Home() {
   return (
     <>
       <CinematicCursor />
-      <Header />
+      <Header logoUrl={settings.logoUrl} navCopy={content.nav} />
       <main>
         <section className="hero">
           {settings.heroVideoUrl ? (
@@ -358,7 +358,7 @@ function Home() {
                   className={`round-link${pkg.featured ? " primary" : ""}`}
                   onClick={() => selectEnquiryService(pkg.enquiryCategory)}
                 >
-                  INQUIRE THIS PACKAGE <ArrowUpRight size={15} />
+                  {content.packagesSection.ctaLabel || "INQUIRE THIS PACKAGE"} <ArrowUpRight size={15} />
                 </button>
               </article>
             ))}
@@ -448,7 +448,11 @@ function Home() {
             </h2>
           </div>
           <div className="contact-right">
-            <EnquiryForm preselectedCategory={selectedCategory} formIntro={content.contact.formIntro} />
+            <EnquiryForm
+              preselectedCategory={selectedCategory}
+              formIntro={content.contact.formIntro}
+              submitLabel={content.contact.submitLabel}
+            />
             <div className="links">
               {settings.contactEmail && (
                 <a href={`mailto:${settings.contactEmail}`}>
@@ -495,7 +499,7 @@ function NotFound() {
   return (
     <>
       <CinematicCursor />
-      <Header />
+      <Header logoUrl={settings.logoUrl} navCopy={content.nav} />
       <main className="not-found-page">
         <div className="not-found-card">
           <span className="eyebrow">

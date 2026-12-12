@@ -17,7 +17,7 @@ router.get("/", async (_req, res) => {
 router.put("/", verifyAdmin, async (req, res) => {
   try {
     const allowed = [
-      "heroVideoUrl", "heroPosterUrl", "showreelUrl",
+      "heroVideoUrl", "heroPosterUrl", "showreelUrl", "logoUrl",
       "contactEmail", "instagramUrl", "whatsappNumber",
       "studioTagline", "categoryThumbnails", "siteContent",
     ];

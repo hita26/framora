@@ -718,6 +718,7 @@ function AdminDashboard({ user, localMode = false, onLocalSignOut }) {
   const [tab, setTab] = useState("projects");
   const [filterType, setFilterType] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
+  const [quickEdit, setQuickEdit] = useState(null);
   const [confirmDialog, setConfirmDialog] = useState(null);
 
   async function load() {
@@ -869,6 +870,33 @@ function AdminDashboard({ user, localMode = false, onLocalSignOut }) {
       await load();
     } catch (e) {
       setNotice(e.message);
+    }
+  }
+
+  async function saveQuickEdit(e) {
+    e.preventDefault();
+    if (!quickEdit?.id) return;
+    setBusy(true);
+    try {
+      const payload = {
+        title: quickEdit.title.trim(),
+        category: quickEdit.category,
+        location: quickEdit.location.trim(),
+        gearOrFormat: quickEdit.gearOrFormat.trim(),
+        description: quickEdit.description.trim(),
+      };
+      if (localMode) {
+        localStore.saveProject(payload, quickEdit.id);
+      } else {
+        await api(`/projects/${quickEdit.id}`, { method: "PUT", body: JSON.stringify(payload) }, true);
+      }
+      setQuickEdit(null);
+      await load();
+      setNotice("Item details updated.");
+    } catch (err) {
+      setNotice(err.message);
+    } finally {
+      setBusy(false);
     }
   }
 
@@ -1330,51 +1358,141 @@ function AdminDashboard({ user, localMode = false, onLocalSignOut }) {
                 visibleProjects.map((p) => {
                   const thumb = p.thumbnailUrl || p.imageUrl;
                   const isPhoto = p.mediaType === "photo";
+                  const isQuickEditing = quickEdit?.id === p.id;
+                  const cats = isPhoto ? PHOTO_CATEGORIES : VIDEO_CATEGORIES;
                   return (
-                    <div className="admin-project" key={p.id}>
-                      <div className="admin-thumb">
-                        {thumb ? <img src={thumb} alt="" /> : isPhoto ? <Camera /> : <Film />}
-                      </div>
-                      <div className="admin-project-info">
-                        <div className="admin-row-title">
-                          <span className={`discipline-tag ${isPhoto ? "photo" : "video"}`}>
-                            {isPhoto ? "PHOTO" : "VIDEO"}
-                          </span>
-                          <h3>{p.title}</h3>
-                          {p.featured && <Star size={13} className="inline-star" />}
+                    <div className="admin-project-wrap" key={p.id}>
+                      <div className="admin-project">
+                        <div className="admin-thumb">
+                          {thumb ? <img src={thumb} alt="" /> : isPhoto ? <Camera /> : <Film />}
                         </div>
-                        <span>
-                          {p.category}
-                          {p.location ? ` · ${p.location}` : ""}
-                          {p.gearOrFormat ? ` · ${p.gearOrFormat}` : ""}
+                        <div className="admin-project-info">
+                          <div className="admin-row-title">
+                            <span className={`discipline-tag ${isPhoto ? "photo" : "video"}`}>
+                              {isPhoto ? "PHOTO" : "VIDEO"}
+                            </span>
+                            <h3>{p.title}</h3>
+                            {p.featured && <Star size={13} className="inline-star" />}
+                          </div>
+                          <span>
+                            {p.category}
+                            {p.location ? ` · ${p.location}` : ""}
+                            {p.gearOrFormat ? ` · ${p.gearOrFormat}` : ""}
+                          </span>
+                        </div>
+                        <span className={`publish-state ${p.published ? "live" : ""}`}>
+                          {p.published ? "PUBLISHED" : "DRAFT"}
                         </span>
+                        <div className="row-actions">
+                          <button
+                            type="button"
+                            className={p.featured ? "is-featured" : ""}
+                            title={p.featured ? "Remove featured" : "Feature on homepage"}
+                            onClick={() => toggleField(p, "featured")}
+                          >
+                            <Star size={16} />
+                          </button>
+                          <button
+                            type="button"
+                            title={p.published ? "Unpublish" : "Publish"}
+                            onClick={() => toggleField(p, "published")}
+                          >
+                            {p.published ? <EyeOff size={17} /> : <Eye size={17} />}
+                          </button>
+                          <button
+                            type="button"
+                            className={isQuickEditing ? "is-featured" : ""}
+                            title="Quick edit text & details"
+                            onClick={() =>
+                              setQuickEdit(
+                                isQuickEditing
+                                  ? null
+                                  : {
+                                      id: p.id,
+                                      title: p.title || "",
+                                      category: p.category || cats[0],
+                                      location: p.location || "",
+                                      gearOrFormat: p.gearOrFormat || "",
+                                      description: p.description || "",
+                                    }
+                              )
+                            }
+                          >
+                            <Pencil size={17} />
+                          </button>
+                          <button type="button" title="Delete" onClick={() => remove(p.id)}>
+                            <Trash2 size={17} />
+                          </button>
+                        </div>
                       </div>
-                      <span className={`publish-state ${p.published ? "live" : ""}`}>
-                        {p.published ? "PUBLISHED" : "DRAFT"}
-                      </span>
-                      <div className="row-actions">
-                        <button
-                          type="button"
-                          className={p.featured ? "is-featured" : ""}
-                          title={p.featured ? "Remove featured" : "Feature on homepage"}
-                          onClick={() => toggleField(p, "featured")}
-                        >
-                          <Star size={16} />
-                        </button>
-                        <button
-                          type="button"
-                          title={p.published ? "Unpublish" : "Publish"}
-                          onClick={() => toggleField(p, "published")}
-                        >
-                          {p.published ? <EyeOff size={17} /> : <Eye size={17} />}
-                        </button>
-                        <button type="button" title="Edit" onClick={() => edit(p)}>
-                          <Pencil size={17} />
-                        </button>
-                        <button type="button" title="Delete" onClick={() => remove(p.id)}>
-                          <Trash2 size={17} />
-                        </button>
-                      </div>
+
+                      {isQuickEditing && (
+                        <form className="inline-quick-edit" onSubmit={saveQuickEdit}>
+                          <div className="form-grid">
+                            <label>
+                              Title
+                              <input
+                                value={quickEdit.title}
+                                onChange={(e) => setQuickEdit((q) => ({ ...q, title: e.target.value }))}
+                                required
+                              />
+                            </label>
+                            <label>
+                              Category
+                              <select
+                                value={quickEdit.category}
+                                onChange={(e) => setQuickEdit((q) => ({ ...q, category: e.target.value }))}
+                              >
+                                {cats.map((c) => (
+                                  <option key={c}>{c}</option>
+                                ))}
+                              </select>
+                            </label>
+                            <label>
+                              Location
+                              <input
+                                value={quickEdit.location}
+                                onChange={(e) => setQuickEdit((q) => ({ ...q, location: e.target.value }))}
+                              />
+                            </label>
+                            <label>
+                              Camera / Format
+                              <input
+                                value={quickEdit.gearOrFormat}
+                                onChange={(e) => setQuickEdit((q) => ({ ...q, gearOrFormat: e.target.value }))}
+                              />
+                            </label>
+                            <label className="wide">
+                              Description
+                              <textarea
+                                rows="2"
+                                value={quickEdit.description}
+                                onChange={(e) => setQuickEdit((q) => ({ ...q, description: e.target.value }))}
+                              />
+                            </label>
+                          </div>
+                          <div className="inline-quick-actions">
+                            <button
+                              type="button"
+                              className="text-button"
+                              onClick={() => {
+                                setQuickEdit(null);
+                                edit(p);
+                              }}
+                            >
+                              OPEN FULL MEDIA EDITOR ↗
+                            </button>
+                            <div style={{ display: "flex", gap: 10 }}>
+                              <button type="button" className="text-button" onClick={() => setQuickEdit(null)}>
+                                CANCEL
+                              </button>
+                              <button className="gold-button" disabled={busy}>
+                                {busy ? "SAVING…" : "SAVE DETAILS"}
+                              </button>
+                            </div>
+                          </div>
+                        </form>
+                      )}
                     </div>
                   );
                 })
@@ -1440,6 +1558,32 @@ function AdminDashboard({ user, localMode = false, onLocalSignOut }) {
             </div>
 
             <div className="form-grid" style={{ marginTop: 22 }}>
+              <div className="upload-field wide">
+                <span className="field-caption">HEADER BRAND LOGO (OPTIONAL CUSTOM PNG/SVG)</span>
+                <MediaDropzone
+                  label="Drop custom logo or click to upload"
+                  hint="Transparent PNG/SVG recommended (default: /framora-logo.png)"
+                  accept="image/*"
+                  busy={busy}
+                  onFiles={(files) => {
+                    const file = files[0];
+                    if (!file) return;
+                    setBusy(true);
+                    uploadMediaFile(file, localMode)
+                      .then((url) => {
+                        setSettings((s) => ({ ...s, logoUrl: url }));
+                        setNotice("Logo updated. Click Save Settings to publish.");
+                      })
+                      .catch((err) => setNotice(err.message))
+                      .finally(() => setBusy(false));
+                  }}
+                />
+                <input
+                  value={settings.logoUrl || ""}
+                  onChange={(e) => setSettings((s) => ({ ...s, logoUrl: e.target.value }))}
+                  placeholder="/framora-logo.png or custom image URL"
+                />
+              </div>
               <label>
                 Studio showreel video URL
                 <input

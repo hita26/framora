@@ -6,6 +6,14 @@ import {
 } from "./catalog";
 
 export const DEFAULT_SITE_CONTENT = {
+  nav: {
+    photography: "PHOTOGRAPHY",
+    videography: "VIDEOGRAPHY",
+    packages: "PACKAGES",
+    faq: "FAQ",
+    contact: "CONTACT",
+    cta: "BOOK A SHOOT",
+  },
   hero: {
     eyebrow: "PHOTOGRAPHY & VIDEOGRAPHY STUDIO",
     badgeLeft: "STILLS",
@@ -35,6 +43,26 @@ export const DEFAULT_SITE_CONTENT = {
     eyebrow: "COLOR SCIENCE & RETOUCHING",
     headingPrefix: "DRAG TO COMPARE",
     headingAccent: "RAW vs GRADED.",
+    presets: [
+      {
+        id: "wedding",
+        label: "WEDDING FILM GRADE",
+        beforeLabel: "CAMERA RAW / LOG",
+        afterLabel: "FRAMORA WARM FILM",
+      },
+      {
+        id: "automotive",
+        label: "AUTOMOTIVE STUDIO",
+        beforeLabel: "UNGRADED STROBE",
+        afterLabel: "FRAMORA OBSIDIAN",
+      },
+      {
+        id: "portrait",
+        label: "EDITORIAL PORTRAIT",
+        beforeLabel: "FLAT PROFILE",
+        afterLabel: "CHIAROSCURO RETOUCH",
+      },
+    ],
   },
   photography: {
     eyebrow: "01 / PHOTOGRAPHY & STILLS",
@@ -60,6 +88,7 @@ export const DEFAULT_SITE_CONTENT = {
     headingAccent: "COVERAGE.",
     description:
       "Transparent production tiers designed for intimate portraits, high-impact automotive deliveries, and multi-day weddings.",
+    ctaLabel: "INQUIRE THIS PACKAGE",
   },
   packages: STUDIO_PACKAGES.map((p) => ({ ...p, highlights: [...p.highlights] })),
   testimonialsSection: {
@@ -88,6 +117,7 @@ export const DEFAULT_SITE_CONTENT = {
     headingAccent: "CAPTURE?",
     formIntro:
       "Tell us whether you need photography, videography, or full coverage. Leave your number and we’ll call you back.",
+    submitLabel: "SEND ENQUIRY ↗",
   },
   footer: {
     copyright: "FRAMORA PHOTOGRAPHY & VIDEOGRAPHY. ALL RIGHTS RESERVED.",
@@ -97,6 +127,7 @@ export const DEFAULT_SITE_CONTENT = {
 export function mergeSiteContent(settings) {
   const custom = settings?.siteContent || {};
   return {
+    nav: { ...DEFAULT_SITE_CONTENT.nav, ...(custom.nav || {}) },
     hero: { ...DEFAULT_SITE_CONTENT.hero, ...(custom.hero || {}) },
     marqueeItems:
       Array.isArray(custom.marqueeItems) && custom.marqueeItems.length
@@ -106,7 +137,14 @@ export function mergeSiteContent(settings) {
       Array.isArray(custom.capabilities) && custom.capabilities.length
         ? custom.capabilities
         : DEFAULT_SITE_CONTENT.capabilities,
-    grading: { ...DEFAULT_SITE_CONTENT.grading, ...(custom.grading || {}) },
+    grading: {
+      ...DEFAULT_SITE_CONTENT.grading,
+      ...(custom.grading || {}),
+      presets:
+        Array.isArray(custom.grading?.presets) && custom.grading.presets.length
+          ? custom.grading.presets
+          : DEFAULT_SITE_CONTENT.grading.presets,
+    },
     photography: { ...DEFAULT_SITE_CONTENT.photography, ...(custom.photography || {}) },
     stats:
       Array.isArray(custom.stats) && custom.stats.length
