@@ -295,17 +295,7 @@ footer,
 
 .hero-photo {
   filter: brightness(.78) contrast(1.06) saturate(.92);
-  transform: scale(1.03);
-  animation: heroSlowZoom 24s ease-in-out infinite alternate;
-}
-
-@keyframes heroSlowZoom {
-  from {
-    transform: scale(1.03);
-  }
-  to {
-    transform: scale(1.1);
-  }
+  transform: scale(1.06);
 }
 
 .hero-grain {
@@ -4574,5 +4564,62 @@ footer a:hover {
   flex-wrap: wrap;
   gap: 12px;
   margin-top: 6px;
+}
+
+/* Enquiry textarea styling */
+.enq textarea {
+  background: #14120f;
+  border: 1px solid #ffffff22;
+  border-radius: 0;
+  color: #f5f1e9;
+  padding: 14px;
+  font-size: 14px;
+  font-weight: 400;
+  outline: none;
+  resize: vertical;
+  width: 100%;
+  transition: border-color .3s ease, box-shadow .3s ease;
+}
+
+.enq textarea:focus {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px #c9a87522;
+}
+
+/* Minimum 44px touch targets */
+.filter-pill,
+.grade-preset-btn,
+.round-link,
+.fav-btn,
+.lightbox-nav,
+.icon-button,
+.menu-toggle,
+.faq-trigger {
+  min-height: 44px;
+}
+
+.fav-btn,
+.lightbox-nav,
+.icon-button {
+  min-width: 44px;
+}
+
+/* Hover-only lift & glow (prevents sticky hover on touchscreens) */
+@media (hover: none) {
+  .craft-card:hover,
+  .package-card:hover,
+  .testimonial-card:hover,
+  .photo-card:hover,
+  .film-tile:hover,
+  .cc.show:hover {
+    transform: none;
+    box-shadow: none;
+  }
+
+  .photo-card:hover .photo-frame img,
+  .film-tile:hover .film-thumb img {
+    transform: none;
+    filter: none;
+  }
 }
 }

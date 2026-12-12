@@ -71,6 +71,13 @@ export const DEFAULT_SITE_CONTENT = {
     description:
       "Editorial weddings, sculpted portraits, luxury deliveries, and brand still-life — framed with natural light and film-grade color.",
   },
+  about: {
+    eyebrow: "ABOUT FRAMORA",
+    headingPrefix: "BUILT FOR",
+    headingAccent: "STORYTELLING.",
+    description:
+      "Based in India and working worldwide, Framora blends documentary honesty with cinema-grade lighting, prime optics, and custom film color science.",
+  },
   stats: [
     { value: "180+", label: "PROJECTS FILMED & DELIVERED" },
     { value: "4K 10-BIT", label: "ANAMORPHIC CINEMA PIPELINE" },
@@ -146,6 +153,7 @@ export function mergeSiteContent(settings) {
           : DEFAULT_SITE_CONTENT.grading.presets,
     },
     photography: { ...DEFAULT_SITE_CONTENT.photography, ...(custom.photography || {}) },
+    about: { ...DEFAULT_SITE_CONTENT.about, ...(custom.about || {}) },
     stats:
       Array.isArray(custom.stats) && custom.stats.length
         ? custom.stats

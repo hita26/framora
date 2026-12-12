@@ -129,16 +129,18 @@ export const localStore = {
   getEnquiries() {
     return readJson(KEYS.enquiries, []);
   },
-  addEnquiry({ name, category, phone, shootDate = "", city = "", budget = "" }) {
+  addEnquiry({ name, category, phone, email = "", shootDate = "", city = "", budget = "", message = "" }) {
     const list = this.getEnquiries();
     const entry = {
       id: `enq-${Date.now()}`,
       name: name.trim(),
       category,
       phone: phone.trim(),
+      email: String(email || "").trim(),
       shootDate: String(shootDate || "").trim(),
       city: String(city || "").trim(),
       budget: String(budget || "").trim(),
+      message: String(message || "").trim(),
       called: false,
       createdAt: new Date().toISOString(),
     };

@@ -351,10 +351,12 @@ function Enquiries({ setNotice, localMode, onCountChange }) {
                 <h3>{q.name}</h3>
                 <span>
                   Service: {q.category}
+                  {q.email ? ` · ${q.email}` : ""}
                   {q.city ? ` · ${q.city}` : ""}
                   {q.shootDate ? ` · ${q.shootDate}` : ""}
                   {q.budget ? ` · ${q.budget}` : ""}
                 </span>
+                {q.message && <span>Note: {q.message}</span>}
                 <span>{when(q.createdAt)}</span>
               </div>
               <span className="q-ph">{q.phone}</span>

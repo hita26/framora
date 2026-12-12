@@ -23,13 +23,15 @@ const submitLimit = rateLimit({
 
 router.post("/", submitLimit, async (req, res) => {
   try {
-    const { name, category, phone, shootDate = "", city = "", budget = "", website } = req.body;
+    const { name, category, phone, email = "", shootDate = "", city = "", budget = "", message = "", website } = req.body;
     if (website) return res.status(201).json({ message: "Received" }); // honeypot for bots
     const cleanName = String(name || "").trim();
     const cleanPhone = String(phone || "").trim();
+    const cleanEmail = String(email || "").trim().slice(0, 120);
     const cleanDate = String(shootDate || "").trim().slice(0, 40);
     const cleanCity = String(city || "").trim().slice(0, 80);
     const cleanBudget = String(budget || "").trim().slice(0, 60);
+    const cleanMessage = String(message || "").trim().slice(0, 500);
     const digits = cleanPhone.replace(/\D/g, "");
     if (!cleanName || cleanName.length > 80) return res.status(400).json({ message: "Please enter your name." });
     if (!allowedCategories.includes(category)) return res.status(400).json({ message: "Please select a category." });
@@ -40,9 +42,11 @@ router.post("/", submitLimit, async (req, res) => {
       name: cleanName,
       category,
       phone: cleanPhone,
+      email: cleanEmail,
       shootDate: cleanDate,
       city: cleanCity,
       budget: cleanBudget,
+      message: cleanMessage,
       called: false,
       createdAt: new Date(),
     });

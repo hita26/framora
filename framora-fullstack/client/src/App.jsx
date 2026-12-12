@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useEffect, useMemo, useState } from "react";
+import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from "react";
 import { Link, Route, Routes } from "react-router-dom";
 import { ArrowUpRight, Camera, Check, ChevronDown, Film, Play, Quote, Sparkles } from "lucide-react";
 import { api } from "./api";
@@ -12,7 +12,7 @@ import { mergeSiteContent } from "./data/siteContent";
 import { Header } from "./components/BrandHeader";
 import { BeforeAfterSlider } from "./components/BeforeAfterSlider";
 import { PhotoShowcase } from "./components/PhotoShowcase";
-import { CinematicCursor, StudioMarquee, StudioStatsBar, useSmoothScroll } from "./components/StudioMotion";
+import { CinematicCursor, StudioMarquee, StudioStatsBar, useHeroParallax, useSmoothScroll } from "./components/StudioMotion";
 import { VideoModal, VideoShowcase } from "./components/VideoShowcase";
 
 const ClientGallery = lazy(() =>
@@ -25,11 +25,13 @@ const Admin = lazy(() =>
 function EnquiryForm({ preselectedCategory = "", formIntro = "", submitLabel = "SEND ENQUIRY ↗" }) {
   const [form, setForm] = useState({
     name: "",
+    email: "",
     category: preselectedCategory,
     phone: "",
     shootDate: "",
     city: "",
     budget: "",
+    message: "",
     website: "",
   });
   const [error, setError] = useState("");
@@ -81,16 +83,29 @@ function EnquiryForm({ preselectedCategory = "", formIntro = "", submitLabel = "
         {formIntro ||
           "Tell us whether you need photography, videography, or full coverage. Leave your number and we’ll call you back."}
       </p>
-      <label>
-        NAME
-        <input
-          value={form.name}
-          onChange={(e) => set("name", e.target.value)}
-          autoComplete="name"
-          placeholder="Your name"
-          maxLength={80}
-        />
-      </label>
+      <div className="enq-row">
+        <label>
+          NAME
+          <input
+            value={form.name}
+            onChange={(e) => set("name", e.target.value)}
+            autoComplete="name"
+            placeholder="Your name"
+            maxLength={80}
+          />
+        </label>
+        <label>
+          EMAIL (OPTIONAL)
+          <input
+            type="email"
+            value={form.email}
+            onChange={(e) => set("email", e.target.value)}
+            autoComplete="email"
+            placeholder="you@example.com"
+            maxLength={120}
+          />
+        </label>
+      </div>
       <label>
         SELECT SERVICE
         <select value={form.category} onChange={(e) => set("category", e.target.value)}>
@@ -141,6 +156,16 @@ function EnquiryForm({ preselectedCategory = "", formIntro = "", submitLabel = "
           <option value="₹1,50,000+ (Multi-day / Commercial)">₹1,50,000+ (Multi-day / Commercial)</option>
         </select>
       </label>
+      <label>
+        PROJECT DETAILS / MESSAGE (OPTIONAL)
+        <textarea
+          rows="2"
+          value={form.message}
+          onChange={(e) => set("message", e.target.value)}
+          placeholder="Tell us about your event, location, or deliverables…"
+          maxLength={500}
+        />
+      </label>
       <input
         className="hp"
         tabIndex={-1}
@@ -159,6 +184,8 @@ function EnquiryForm({ preselectedCategory = "", formIntro = "", submitLabel = "
 
 function Home() {
   useSmoothScroll();
+  const heroMediaRef = useRef(null);
+  useHeroParallax(heroMediaRef);
   const [projects, setProjects] = useState([]);
   const [settings, setSettings] = useState({});
   const [selectedVideo, setSelectedVideo] = useState(null);
@@ -228,6 +255,7 @@ function Home() {
         <section className="hero">
           {settings.heroVideoUrl ? (
             <video
+              ref={heroMediaRef}
               className="hero-video"
               src={settings.heroVideoUrl}
               poster={heroPoster}
@@ -237,7 +265,7 @@ function Home() {
               playsInline
             />
           ) : (
-            <img className="hero-photo" src={heroPoster} alt="" aria-hidden="true" />
+            <img ref={heroMediaRef} className="hero-photo" src={heroPoster} alt="" aria-hidden="true" />
           )}
           <div className="hero-shade" />
           <div className="hero-grain" aria-hidden="true" />
@@ -304,7 +332,7 @@ function Home() {
 
         <PhotoShowcase livePhotos={livePhotos} copy={content.photography} />
 
-        <StudioStatsBar stats={content.stats} />
+        <StudioStatsBar stats={content.stats} aboutCopy={content.about} />
 
         <VideoShowcase
           liveVideos={liveVideos}

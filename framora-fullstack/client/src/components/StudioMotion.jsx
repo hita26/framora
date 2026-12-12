@@ -62,6 +62,33 @@ export function useSmoothScroll() {
   }, []);
 }
 
+/**
+ * Lightweight GPU-only parallax on the hero backdrop media.
+ */
+export function useHeroParallax(ref) {
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const el = ref.current;
+      if (!el) return;
+      const y = Math.min(window.scrollY || 0, 900);
+      el.style.transform = `translate3d(0, ${(y * 0.14).toFixed(1)}px, 0) scale(1.06)`;
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (raf) cancelAnimationFrame(raf);
+    };
+  }, [ref]);
+}
+
 export function StudioMarquee({ items = MARQUEE_ITEMS }) {
   const list = Array.isArray(items) && items.length ? items : MARQUEE_ITEMS;
   return (
@@ -114,7 +141,7 @@ function parseStatValue(raw) {
   return { target: Number(match[1]), suffix: match[2] || "" };
 }
 
-export function StudioStatsBar({ stats }) {
+export function StudioStatsBar({ stats, aboutCopy }) {
   const ref = useRef(null);
   const [visible, setVisible] = useState(false);
 
@@ -150,7 +177,23 @@ export function StudioStatsBar({ stats }) {
   }, []);
 
   return (
-    <section className="studio-stats-band section-wrap" ref={ref} aria-label="Studio track record">
+    <section className="studio-stats-band section-wrap" id="about" ref={ref} aria-label="About Framora and studio track record">
+      <div className="section-head reveal" style={{ marginBottom: 28 }}>
+        <div>
+          <span className="eyebrow">
+            <i /> {aboutCopy?.eyebrow || "ABOUT FRAMORA"}
+          </span>
+          <h2>
+            {aboutCopy?.headingPrefix || "BUILT FOR"} <em>{aboutCopy?.headingAccent || "STORYTELLING."}</em>
+          </h2>
+        </div>
+        <div className="section-head-note">
+          <p>
+            {aboutCopy?.description ||
+              "Based in India and working worldwide, Framora blends documentary honesty with cinema-grade lighting, prime optics, and custom film color science."}
+          </p>
+        </div>
+      </div>
       <div className="studio-stats-grid">
         {items.map((m, idx) => (
           <div className="studio-stat-cell" key={`${m.label}-${idx}`}>

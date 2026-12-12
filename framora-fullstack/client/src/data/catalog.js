@@ -45,6 +45,7 @@ export const DEFAULT_INSTAGRAM = "https://www.instagram.com/framora_production";
 
 export const pad = (n) => String(n).padStart(2, "0");
 
+// TODO: Replace default studio service descriptions with your exact service offerings if needed.
 export const STUDIO_CAPABILITIES = [
   {
     code: "01",
@@ -60,13 +61,31 @@ export const STUDIO_CAPABILITIES = [
   },
   {
     code: "03",
+    label: "WEDDINGS & EVENTS",
+    title: "Pre-Wedding & Heritage Functions",
+    detail: "Multi-day destination celebrations captured with candid emotion, heritage framing, and dual-crew coverage.",
+  },
+  {
+    code: "04",
+    label: "AUTOMOTIVE",
+    title: "Luxury Car Delivery Films",
+    detail: "Showroom reveals, rolling shots, exhaust foley, and crisp next-day Instagram reels for dealerships and owners.",
+  },
+  {
+    code: "05",
+    label: "COMMERCIAL",
+    title: "Brand, Product & Architecture",
+    detail: "Tabletop macro stills, founder documentaries, and twilight architectural visuals built for campaigns.",
+  },
+  {
+    code: "06",
     label: "POST-PRODUCTION",
     title: "Color Grading & Finishing",
     detail: "Film-emulation color science, kinetic typography, and archival retouching crafted frame by frame.",
   },
 ];
 
-// Curated studio preview items shown when no live projects exist in the database yet.
+// TODO: Replace curated preview photos with your real portfolio shoots via /admin.
 export const CURATED_PHOTOS = [
   {
     id: "sample-photo-1",
@@ -299,6 +318,7 @@ export const STUDIO_PACKAGES = [
   },
 ];
 
+// TODO: Replace placeholder testimonials and package prices/turnarounds with real client reviews and pricing.
 export const STUDIO_TESTIMONIALS = [
   {
     quote:
