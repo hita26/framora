@@ -25,7 +25,7 @@
   --gold: #c9a875;
   --muted: #8d8981;
   --line: #302d28;
-  --gutter: clamp(20px, 6vw, 96px);
+  --gutter: clamp(16px, 5vw, max(72px, calc((100vw - 1380px) / 2)));
 }
 
 *, *::before, *::after {
@@ -109,7 +109,7 @@ a {
 
 .brand-lockup .brand-full-logo {
   display: block;
-  width: clamp(220px, 32vw, 440px);
+  width: clamp(164px, 26vw, 380px);
   height: auto;
   max-width: 100%;
   object-fit: contain;
@@ -4292,6 +4292,180 @@ footer a:hover {
 @media (max-width: 520px) {
   .studio-stats-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+/* ==========================================================================
+   Universal Multi-Device Responsive Polish (320px Phones -> 2560px Desktops)
+   ========================================================================== */
+
+/* Prevent grid/flex children from ever causing horizontal overflow */
+.hero-content,
+.cine-inner,
+.section-head > div,
+.faq-shell > div,
+.contact > div,
+.admin-main > * {
+  min-width: 0;
+}
+
+@media (max-width: 1040px) {
+  .header .brand-lockup {
+    max-width: min(64vw, 310px);
+  }
+
+  .header {
+    min-height: clamp(74px, 9vw, 94px);
+  }
+
+  .lightbox-stage {
+    min-height: 260px;
+    max-height: 56svh;
+    padding: 12px;
+  }
+
+  .lightbox-stage img {
+    max-height: 52svh;
+  }
+}
+
+@media (max-width: 768px) {
+  .hero {
+    min-height: 100svh;
+    max-height: none;
+    padding: calc(env(safe-area-inset-top, 0px) + 102px) var(--gutter) 72px;
+  }
+
+  .hero-bottom {
+    max-width: 100%;
+  }
+
+  .grade-stage {
+    min-height: 220px;
+    aspect-ratio: 4 / 3;
+  }
+
+  .grade-tag {
+    font-size: 8px;
+    padding: 4px 7px;
+    bottom: 10px;
+  }
+
+  .grade-tag.left {
+    left: 10px;
+  }
+
+  .grade-tag.right {
+    right: 10px;
+  }
+
+  .gallery-actions-bar {
+    width: 100%;
+  }
+
+  .gallery-actions-bar .round-link {
+    flex: 1 1 180px;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 640px) {
+  /* Swipeable horizontal category & preset pills on phones */
+  .photo-filters,
+  .grade-presets {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 4px;
+    margin-left: calc(var(--gutter) * -1);
+    margin-right: calc(var(--gutter) * -1);
+    padding-left: var(--gutter);
+    padding-right: var(--gutter);
+  }
+
+  .photo-filters::-webkit-scrollbar,
+  .grade-presets::-webkit-scrollbar {
+    display: none;
+  }
+
+  .filter-pill,
+  .grade-preset-btn {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+
+  .photo-card.ratio-portrait .photo-frame {
+    aspect-ratio: 4 / 5;
+  }
+
+  .photo-overlay {
+    padding: 16px;
+  }
+
+  .craft-card,
+  .package-card,
+  .testimonial-card,
+  .studio-stat-cell {
+    padding: 18px;
+  }
+
+  .project-modal.vertical-reel {
+    width: min(380px, 96vw);
+  }
+
+  .discipline-switch {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .discipline-switch button {
+    justify-content: center;
+    padding: 10px 8px;
+  }
+}
+
+@media (max-width: 480px) {
+  .brand-lockup .brand-full-logo {
+    width: min(56vw, 200px);
+  }
+
+  .hero-ctas {
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .hero-ctas .round-link {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .hero h1 {
+    font-size: clamp(34px, 11vw, 52px);
+  }
+
+  .section-head h2,
+  .cine h2,
+  .contact h2,
+  .testimonials-head h2,
+  .faq-intro h2 {
+    font-size: clamp(32px, 10vw, 48px);
+  }
+
+  .statement p {
+    font-size: clamp(32px, 10.5vw, 48px);
+  }
+
+  .lightbox-nav {
+    width: 36px;
+    height: 36px;
+  }
+
+  .admin-top-actions {
+    width: 100%;
+    justify-content: space-between;
   }
 }
 }
