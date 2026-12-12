@@ -16,6 +16,7 @@ import { Header } from "./components/BrandHeader";
 import { BeforeAfterSlider } from "./components/BeforeAfterSlider";
 import { ClientGallery } from "./components/ClientGallery";
 import { PhotoShowcase } from "./components/PhotoShowcase";
+import { CinematicCursor, StudioMarquee, StudioStatsBar, useSmoothScroll } from "./components/StudioMotion";
 import { VideoModal, VideoShowcase } from "./components/VideoShowcase";
 import { Admin } from "./components/AdminPortal";
 
@@ -152,6 +153,7 @@ function EnquiryForm({ preselectedCategory = "" }) {
 }
 
 function Home() {
+  useSmoothScroll();
   const [projects, setProjects] = useState([]);
   const [settings, setSettings] = useState({});
   const [selectedVideo, setSelectedVideo] = useState(null);
@@ -214,6 +216,7 @@ function Home() {
 
   return (
     <>
+      <CinematicCursor />
       <Header />
       <main>
         <section className="hero">
@@ -273,6 +276,8 @@ function Home() {
           <span className="hero-scroll">SCROLL TO EXPLORE ↓</span>
         </section>
 
+        <StudioMarquee />
+
         <section className="craft-band section-wrap" id="craft">
           <div className="craft-grid">
             {STUDIO_CAPABILITIES.map((cap, i) => (
@@ -292,6 +297,8 @@ function Home() {
         </section>
 
         <PhotoShowcase livePhotos={livePhotos} />
+
+        <StudioStatsBar />
 
         <VideoShowcase
           liveVideos={liveVideos}
@@ -480,6 +487,7 @@ function Home() {
 function NotFound() {
   return (
     <>
+      <CinematicCursor />
       <Header />
       <main className="not-found-page">
         <div className="not-found-card">
