@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ArrowUpRight, Check, Heart, Lock, MapPin, MessageCircle, Sparkles, X } from "lucide-react";
 import { api } from "../api";
-import { firebaseConfigured } from "../firebase";
+import { firebaseConfigured } from "../firebaseConfig";
 import { localStore } from "../data/localStore";
 import { optimizeImageUrl } from "../data/cloudinaryUrl";
 import { pad } from "../data/catalog";
@@ -19,12 +19,14 @@ export function ClientGallery() {
   const [saving, setSaving] = useState(false);
   const [savedToast, setSavedToast] = useState("");
   const [activePhoto, setActivePhoto] = useState(null);
+  const [studioWhatsapp, setStudioWhatsapp] = useState("");
 
   useEffect(() => {
     setLoading(true);
     setError("");
     if (!firebaseConfigured) {
       const found = localStore.getGalleryBySlug(slug);
+      setStudioWhatsapp(localStore.getSettings().whatsappNumber || "");
       if (!found) {
         setError("This client gallery link could not be found.");
       } else {
@@ -35,9 +37,13 @@ export function ClientGallery() {
       return;
     }
 
-    api(`/galleries/slug/${encodeURIComponent(slug || "")}`)
-      .then((data) => {
+    Promise.all([
+      api(`/galleries/slug/${encodeURIComponent(slug || "")}`),
+      api("/settings").catch(() => ({})),
+    ])
+      .then(([data, s]) => {
         setGallery(data);
+        setStudioWhatsapp(s?.whatsappNumber || "");
         setUnlocked(!data.hasPasscode);
       })
       .catch((err) => setError(err.message || "Unable to load client gallery."))
@@ -85,14 +91,31 @@ export function ClientGallery() {
     }
   }
 
-  function unlockLocal(e) {
+  async function unlockGallery(e) {
     e.preventDefault();
-    if (!firebaseConfigured && gallery?.passcode && passcode !== gallery.passcode) {
-      setSavedToast("Incorrect passcode.");
+    setSavedToast("");
+    if (!firebaseConfigured) {
+      if (gallery?.passcode && passcode !== gallery.passcode) {
+        setSavedToast("Incorrect passcode.");
+        return;
+      }
+      setUnlocked(true);
       return;
     }
-    setSavedToast("");
-    setUnlocked(true);
+
+    try {
+      setSaving(true);
+      const res = await api(`/galleries/slug/${encodeURIComponent(gallery.slug)}/unlock`, {
+        method: "POST",
+        body: JSON.stringify({ passcode }),
+      });
+      setGallery((prev) => (prev ? { ...prev, photos: res.photos || [] } : prev));
+      setUnlocked(true);
+    } catch (err) {
+      setSavedToast(err.message || "Incorrect passcode.");
+    } finally {
+      setSaving(false);
+    }
   }
 
   const whatsappSummary = useMemo(() => {
@@ -105,8 +128,10 @@ export function ClientGallery() {
     const msg = encodeURIComponent(
       `Hi Framora! We finalized ${favCount} favorite frames for "${gallery.title}" (${gallery.clientName}): ${favTitles || "None selected yet"}.`
     );
-    return `https://wa.me/?text=${msg}`;
-  }, [gallery, favCount]);
+    const digits = String(studioWhatsapp || "").replace(/\D/g, "");
+    const phone = digits.length === 10 ? `91${digits}` : digits;
+    return phone ? `https://wa.me/${phone}?text=${msg}` : `https://wa.me/?text=${msg}`;
+  }, [gallery, favCount, studioWhatsapp]);
 
   return (
     <>
@@ -128,7 +153,7 @@ export function ClientGallery() {
             </Link>
           </div>
         ) : !unlocked ? (
-          <form className="login-card" style={{ margin: "40px auto" }} onSubmit={unlockLocal}>
+          <form className="login-card" style={{ margin: "40px auto" }} onSubmit={unlockGallery}>
             <span className="eyebrow">
               <Lock size={12} /> PRIVATE CLIENT GALLERY
             </span>

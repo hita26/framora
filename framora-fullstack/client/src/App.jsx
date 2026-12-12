@@ -1,8 +1,8 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { Suspense, lazy, useEffect, useMemo, useState } from "react";
 import { Link, Route, Routes } from "react-router-dom";
 import { ArrowUpRight, Camera, Check, ChevronDown, Film, Play, Quote, Sparkles } from "lucide-react";
 import { api } from "./api";
-import { firebaseConfigured } from "./firebase";
+import { firebaseConfigured } from "./firebaseConfig";
 import { localStore } from "./data/localStore";
 import {
   DEFAULT_INSTAGRAM,
@@ -14,11 +14,16 @@ import {
 } from "./data/catalog";
 import { Header } from "./components/BrandHeader";
 import { BeforeAfterSlider } from "./components/BeforeAfterSlider";
-import { ClientGallery } from "./components/ClientGallery";
 import { PhotoShowcase } from "./components/PhotoShowcase";
 import { CinematicCursor, StudioMarquee, StudioStatsBar, useSmoothScroll } from "./components/StudioMotion";
 import { VideoModal, VideoShowcase } from "./components/VideoShowcase";
-import { Admin } from "./components/AdminPortal";
+
+const ClientGallery = lazy(() =>
+  import("./components/ClientGallery").then((m) => ({ default: m.ClientGallery }))
+);
+const Admin = lazy(() =>
+  import("./components/AdminPortal").then((m) => ({ default: m.Admin }))
+);
 
 function EnquiryForm({ preselectedCategory = "" }) {
   const [form, setForm] = useState({
@@ -514,11 +519,13 @@ function NotFound() {
 
 export default function App() {
   return (
-    <Routes>
-      <Route path="/" element={<Home />} />
-      <Route path="/gallery/:slug" element={<ClientGallery />} />
-      <Route path="/admin/*" element={<Admin />} />
-      <Route path="*" element={<NotFound />} />
-    </Routes>
+    <Suspense fallback={<div className="loading-screen">FRAMORA / LOADING</div>}>
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/gallery/:slug" element={<ClientGallery />} />
+        <Route path="/admin/*" element={<Admin />} />
+        <Route path="*" element={<NotFound />} />
+      </Routes>
+    </Suspense>
   );
 }

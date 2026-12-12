@@ -1,10 +1,9 @@
-import { auth } from "./firebase";
-
 const API = (import.meta.env.VITE_API_URL || "").replace(/\/$/, "");
 
 export async function api(path, options = {}, authenticated = false) {
   const headers = { ...(options.body ? { "Content-Type": "application/json" } : {}), ...options.headers };
   if (authenticated) {
+    const { auth } = await import("./firebase");
     const user = auth?.currentUser;
     if (!user) throw new Error("Please sign in again.");
     headers.Authorization = `Bearer ${await user.getIdToken()}`;

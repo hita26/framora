@@ -20,8 +20,12 @@ function readJson(key, fallback) {
 function writeJson(key, value) {
   try {
     localStorage.setItem(key, JSON.stringify(value));
-  } catch {
-    // Ignore storage quota errors in local preview
+  } catch (err) {
+    if (err?.name === "QuotaExceededError") {
+      throw new Error(
+        "Local browser preview storage (~5MB) is full. Remove older preview items or connect Cloudinary for unlimited uploads."
+      );
+    }
   }
 }
 

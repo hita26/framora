@@ -36,6 +36,7 @@ router.get("/slug/:slug", async (req, res) => {
     if (snapshot.empty) return res.status(404).json({ message: "Gallery not found" });
     const doc = snapshot.docs[0];
     const data = doc.data();
+    const hasPasscode = Boolean(data.passcode);
     res.json({
       id: doc.id,
       title: data.title,
@@ -43,11 +44,27 @@ router.get("/slug/:slug", async (req, res) => {
       slug: data.slug,
       shootDate: data.shootDate || "",
       location: data.location || "",
-      photos: Array.isArray(data.photos) ? data.photos : [],
-      hasPasscode: Boolean(data.passcode),
+      photos: hasPasscode ? [] : Array.isArray(data.photos) ? data.photos : [],
+      hasPasscode,
     });
   } catch {
     res.status(500).json({ message: "Unable to load client gallery" });
+  }
+});
+
+// Public: verify passcode for a protected gallery and return its photos
+router.post("/slug/:slug/unlock", async (req, res) => {
+  try {
+    const slug = sanitizeSlug(req.params.slug);
+    const snapshot = await galleries.where("slug", "==", slug).limit(1).get();
+    if (snapshot.empty) return res.status(404).json({ message: "Gallery not found" });
+    const data = snapshot.docs[0].data();
+    if (data.passcode && String(req.body.passcode || "") !== String(data.passcode)) {
+      return res.status(403).json({ message: "Incorrect passcode" });
+    }
+    res.json({ photos: Array.isArray(data.photos) ? data.photos : [] });
+  } catch {
+    res.status(500).json({ message: "Unable to unlock gallery" });
   }
 });
 
