@@ -7,11 +7,8 @@ import { localStore } from "./data/localStore";
 import {
   DEFAULT_INSTAGRAM,
   ENQUIRY_CATEGORIES,
-  STUDIO_CAPABILITIES,
-  STUDIO_FAQS,
-  STUDIO_PACKAGES,
-  STUDIO_TESTIMONIALS,
 } from "./data/catalog";
+import { mergeSiteContent } from "./data/siteContent";
 import { Header } from "./components/BrandHeader";
 import { BeforeAfterSlider } from "./components/BeforeAfterSlider";
 import { PhotoShowcase } from "./components/PhotoShowcase";
@@ -25,7 +22,7 @@ const Admin = lazy(() =>
   import("./components/AdminPortal").then((m) => ({ default: m.Admin }))
 );
 
-function EnquiryForm({ preselectedCategory = "" }) {
+function EnquiryForm({ preselectedCategory = "", formIntro = "" }) {
   const [form, setForm] = useState({
     name: "",
     category: preselectedCategory,
@@ -80,7 +77,10 @@ function EnquiryForm({ preselectedCategory = "" }) {
 
   return (
     <form className="enq" onSubmit={submit} noValidate>
-      <p>Tell us whether you need photography, videography, or full coverage. Leave your number and we’ll call you back.</p>
+      <p>
+        {formIntro ||
+          "Tell us whether you need photography, videography, or full coverage. Leave your number and we’ll call you back."}
+      </p>
       <label>
         NAME
         <input
@@ -218,6 +218,7 @@ function Home() {
   );
 
   const heroPoster = settings.heroPosterUrl || "/showcase/architecture-hero.jpg";
+  const content = useMemo(() => mergeSiteContent(settings), [settings]);
 
   return (
     <>
@@ -244,49 +245,49 @@ function Home() {
           <div className="hero-content">
             <div className="hero-badges">
               <span className="eyebrow">
-                <i /> PHOTOGRAPHY &amp; VIDEOGRAPHY STUDIO
+                <i /> {content.hero.eyebrow}
               </span>
               <span className="discipline-pill">
-                <Camera size={12} /> STILLS
+                <Camera size={12} /> {content.hero.badgeLeft}
               </span>
               <span className="discipline-pill">
-                <Film size={12} /> MOTION
+                <Film size={12} /> {content.hero.badgeRight}
               </span>
             </div>
 
             <h1>
-              STILL &amp; <em>CINEMA</em>
+              {content.hero.titlePrefix} <em>{content.hero.titleAccent}</em>
               <br />
-              THAT SPEAK.
+              {content.hero.titleLine2}
             </h1>
 
             <div className="hero-bottom">
               <p>
-                Bespoke photography &amp; cinematic films shaped with intention.
+                {content.hero.subtitleLine1}
                 <br />
-                Weddings, automotive reveals, portraits, and brand stories crafted frame by frame.
+                {content.hero.subtitleLine2}
               </p>
               <div className="hero-ctas">
                 <a href="#photography" className="round-link primary">
-                  <Camera size={15} /> EXPLORE PHOTOGRAPHY
+                  <Camera size={15} /> {content.hero.primaryCta}
                 </a>
                 <a href="#videography" className="round-link">
-                  <Play size={14} /> EXPLORE VIDEOGRAPHY <ArrowUpRight size={16} />
+                  <Play size={14} /> {content.hero.secondaryCta} <ArrowUpRight size={16} />
                 </a>
               </div>
             </div>
           </div>
 
-          <span className="hero-index">INDIA · AVAILABLE WORLDWIDE</span>
-          <span className="hero-scroll">SCROLL TO EXPLORE ↓</span>
+          <span className="hero-index">{content.hero.locationLabel}</span>
+          <span className="hero-scroll">{content.hero.scrollLabel}</span>
         </section>
 
-        <StudioMarquee />
+        <StudioMarquee items={content.marqueeItems} />
 
         <section className="craft-band section-wrap" id="craft">
           <div className="craft-grid">
-            {STUDIO_CAPABILITIES.map((cap, i) => (
-              <article className="craft-card reveal" style={{ "--d": `${i * 80}ms` }} key={cap.code}>
+            {content.capabilities.map((cap, i) => (
+              <article className="craft-card reveal" style={{ "--d": `${i * 80}ms` }} key={`${cap.code}-${i}`}>
                 <div className="craft-top">
                   <span className="eyebrow">
                     <i /> {cap.label}
@@ -298,43 +299,42 @@ function Home() {
               </article>
             ))}
           </div>
-          <BeforeAfterSlider />
+          <BeforeAfterSlider copy={content.grading} />
         </section>
 
-        <PhotoShowcase livePhotos={livePhotos} />
+        <PhotoShowcase livePhotos={livePhotos} copy={content.photography} />
 
-        <StudioStatsBar />
+        <StudioStatsBar stats={content.stats} />
 
         <VideoShowcase
           liveVideos={liveVideos}
           settings={settings}
           onPlayVideo={setSelectedVideo}
           selectedVideoOpen={Boolean(selectedVideo)}
+          copy={content.videography}
         />
 
         <section className="packages-section section-wrap" id="packages">
           <div className="section-head reveal">
             <div>
               <span className="eyebrow">
-                <i /> 03 / STUDIO PACKAGES
+                <i /> {content.packagesSection.eyebrow}
               </span>
               <h2>
-                TAILORED <em>COVERAGE.</em>
+                {content.packagesSection.headingPrefix} <em>{content.packagesSection.headingAccent}</em>
               </h2>
             </div>
             <div className="section-head-note">
-              <p>
-                Transparent production tiers designed for intimate portraits, high-impact automotive deliveries, and multi-day weddings.
-              </p>
+              <p>{content.packagesSection.description}</p>
             </div>
           </div>
 
           <div className="packages-grid">
-            {STUDIO_PACKAGES.map((pkg, i) => (
+            {content.packages.map((pkg, i) => (
               <article
                 className={`package-card reveal${pkg.featured ? " featured" : ""}`}
                 style={{ "--d": `${i * 90}ms` }}
-                key={pkg.code}
+                key={`${pkg.code}-${i}`}
               >
                 <div className="package-top">
                   <span className="eyebrow">
@@ -346,8 +346,8 @@ function Home() {
                 <p className="package-summary">{pkg.summary}</p>
                 <span className="package-turnaround">{pkg.turnaround}</span>
                 <ul className="package-list">
-                  {pkg.highlights.map((item) => (
-                    <li key={item}>
+                  {(pkg.highlights || []).map((item, idx) => (
+                    <li key={`${item}-${idx}`}>
                       <Check size={14} />
                       <span>{item}</span>
                     </li>
@@ -368,15 +368,15 @@ function Home() {
         <section className="testimonials-section section-wrap" aria-label="Client words">
           <div className="testimonials-head reveal">
             <span className="eyebrow">
-              <i /> CLIENT STORIES
+              <i /> {content.testimonialsSection.eyebrow}
             </span>
             <h2>
-              TRUSTED ON <em>SET &amp; BEYOND.</em>
+              {content.testimonialsSection.headingPrefix} <em>{content.testimonialsSection.headingAccent}</em>
             </h2>
           </div>
           <div className="testimonials-grid">
-            {STUDIO_TESTIMONIALS.map((t, i) => (
-              <blockquote className="testimonial-card reveal" style={{ "--d": `${i * 90}ms` }} key={t.author}>
+            {content.testimonials.map((t, i) => (
+              <blockquote className="testimonial-card reveal" style={{ "--d": `${i * 90}ms` }} key={`${t.author}-${i}`}>
                 <Quote size={18} className="testimonial-quote-icon" aria-hidden="true" />
                 <p>“{t.quote}”</p>
                 <div className="testimonial-author">
@@ -392,18 +392,18 @@ function Home() {
           <div className="faq-shell">
             <div className="faq-intro reveal">
               <span className="eyebrow">
-                <i /> 04 / FREQUENT QUESTIONS
+                <i /> {content.faqSection.eyebrow}
               </span>
               <h2>
-                BEFORE WE <em>ROLL.</em>
+                {content.faqSection.headingPrefix} <em>{content.faqSection.headingAccent}</em>
               </h2>
-              <p>Everything you need to know about timelines, destination shoots, and custom coverage.</p>
+              <p>{content.faqSection.description}</p>
             </div>
             <div className="faq-list">
-              {STUDIO_FAQS.map((item, idx) => {
+              {content.faqs.map((item, idx) => {
                 const isOpen = openFaq === idx;
                 return (
-                  <div className={`faq-item${isOpen ? " open" : ""}`} key={item.q}>
+                  <div className={`faq-item${isOpen ? " open" : ""}`} key={`${item.q}-${idx}`}>
                     <button
                       type="button"
                       className="faq-trigger"
@@ -427,28 +427,28 @@ function Home() {
 
         <section className="statement">
           <span className="eyebrow">
-            <Sparkles size={12} /> STILLNESS IN MOTION
+            <Sparkles size={12} /> {content.statement.eyebrow}
           </span>
           <p>
-            GOOD WORK
+            {content.statement.line1}
             <br />
-            LEAVES A <em>FRAME.</em>
+            {content.statement.line2Prefix} <em>{content.statement.line2Accent}</em>
           </p>
         </section>
 
         <section className="contact section-wrap" id="contact">
           <div>
             <span className="eyebrow">
-              <i /> 05 / BOOK YOUR SHOOT
+              <i /> {content.contact.eyebrow}
             </span>
             <h2>
-              HAVE A STORY
+              {content.contact.headingLine1}
               <br />
-              TO <em>CAPTURE?</em>
+              {content.contact.headingPrefix} <em>{content.contact.headingAccent}</em>
             </h2>
           </div>
           <div className="contact-right">
-            <EnquiryForm preselectedCategory={selectedCategory} />
+            <EnquiryForm preselectedCategory={selectedCategory} formIntro={content.contact.formIntro} />
             <div className="links">
               {settings.contactEmail && (
                 <a href={`mailto:${settings.contactEmail}`}>
@@ -476,7 +476,9 @@ function Home() {
         <Link to="/" className="brand">
           FRAMORA<span>®</span>
         </Link>
-        <span>© {new Date().getFullYear()} FRAMORA PHOTOGRAPHY &amp; VIDEOGRAPHY. ALL RIGHTS RESERVED.</span>
+        <span>
+          © {new Date().getFullYear()} {content.footer.copyright}
+        </span>
         <Link to="/admin">ADMIN LOGIN</Link>
       </footer>
 

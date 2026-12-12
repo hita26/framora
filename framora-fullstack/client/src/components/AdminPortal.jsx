@@ -9,6 +9,7 @@ import {
   ExternalLink,
   Eye,
   EyeOff,
+  FileText,
   Film,
   Heart,
   Image as ImageIcon,
@@ -32,6 +33,7 @@ import {
 import { auth, firebaseConfigured } from "../firebase";
 import { api, uploadToCloudinary } from "../api";
 import { fileToLocalPreviewUrl, localStore } from "../data/localStore";
+import { ContentEditor } from "./ContentEditor";
 import {
   PHOTO_CATEGORIES,
   VIDEO_CATEGORIES,
@@ -887,6 +889,24 @@ function AdminDashboard({ user, localMode = false, onLocalSignOut }) {
     }
   }
 
+  async function saveContent(nextSiteContent) {
+    setBusy(true);
+    try {
+      const nextSettings = { ...settings, siteContent: nextSiteContent };
+      if (localMode) {
+        localStore.saveSettings({ siteContent: nextSiteContent });
+      } else {
+        await api("/settings", { method: "PUT", body: JSON.stringify({ siteContent: nextSiteContent }) }, true);
+      }
+      setSettings(nextSettings);
+      setNotice(localMode ? "Website content saved in local preview." : "Website content published live.");
+    } catch (e) {
+      setNotice(e.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
   function handleResetDemo() {
     setConfirmDialog({
       title: "Restore demo showcase?",
@@ -933,6 +953,9 @@ function AdminDashboard({ user, localMode = false, onLocalSignOut }) {
         <button type="button" className={tab === "galleries" ? "selected" : ""} onClick={() => setTab("galleries")}>
           <ImageIcon size={17} /> Client Galleries
         </button>
+        <button type="button" className={tab === "content" ? "selected" : ""} onClick={() => setTab("content")}>
+          <FileText size={17} /> Website Content
+        </button>
         <button type="button" className={tab === "enquiries" ? "selected" : ""} onClick={() => setTab("enquiries")}>
           <Phone size={17} /> Enquiries
           {pendingEnquiries > 0 && <em className="sidebar-badge">{pendingEnquiries}</em>}
@@ -965,9 +988,11 @@ function AdminDashboard({ user, localMode = false, onLocalSignOut }) {
                 ? "PORTFOLIO STUDIO"
                 : tab === "galleries"
                   ? "CLIENT GALLERIES"
-                  : tab === "enquiries"
-                    ? "CLIENT ENQUIRIES"
-                    : "SITE SETTINGS"}
+                  : tab === "content"
+                    ? "WEBSITE CONTENT"
+                    : tab === "enquiries"
+                      ? "CLIENT ENQUIRIES"
+                      : "SITE SETTINGS"}
             </h1>
           </div>
           <div className="admin-top-actions">
@@ -997,6 +1022,13 @@ function AdminDashboard({ user, localMode = false, onLocalSignOut }) {
           <ClientGalleriesManager
             setNotice={setNotice}
             localMode={localMode}
+            setConfirmDialog={setConfirmDialog}
+          />
+        ) : tab === "content" ? (
+          <ContentEditor
+            settings={settings}
+            onSaveContent={saveContent}
+            busy={busy}
             setConfirmDialog={setConfirmDialog}
           />
         ) : tab === "projects" ? (

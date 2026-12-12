@@ -4492,4 +4492,36 @@ footer a:hover {
     justify-content: space-between;
   }
 }
+
+/* Website Content CMS Editor */
+.cms-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.cms-subheading {
+  margin: 12px 0 4px;
+  font: 700 13px/1.2 Manrope, sans-serif;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+.cms-block {
+  padding: 18px;
+  background: #11100d;
+  border: 1px solid var(--line);
+}
+
+.cms-block-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+  font-size: 11px;
+  letter-spacing: .12em;
+  color: var(--gold);
+}
 }

@@ -249,7 +249,7 @@ export function CategoryView({ index, projects, close, play, modalOpen }) {
   );
 }
 
-export function VideoShowcase({ liveVideos, settings, onPlayVideo, selectedVideoOpen = false }) {
+export function VideoShowcase({ liveVideos, settings, onPlayVideo, selectedVideoOpen = false, copy }) {
   const [cur, setCur] = useState(0);
   const [view, setView] = useState(null);
   const workScrollY = useRef(0);
@@ -298,12 +298,12 @@ export function VideoShowcase({ liveVideos, settings, onPlayVideo, selectedVideo
           <div className="cine-head">
             <div>
               <span className="eyebrow">
-                <i /> 02 / VIDEOGRAPHY &amp; FILMS
+                <i /> {copy?.eyebrow || "02 / VIDEOGRAPHY & FILMS"}
               </span>
               <h2>
-                MOTION THAT
+                {copy?.headingPrefix || "MOTION THAT"}
                 <br />
-                <em>MOVES YOU.</em>
+                <em>{copy?.headingAccent || "MOVES YOU."}</em>
               </h2>
             </div>
             <div className="cine-side">

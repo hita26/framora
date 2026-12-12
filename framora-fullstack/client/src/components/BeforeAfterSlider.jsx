@@ -28,13 +28,16 @@ const PRESETS = [
   },
 ];
 
-export function BeforeAfterSlider() {
+export function BeforeAfterSlider({ copy }) {
   const [presetIdx, setPresetIdx] = useState(0);
   const [pos, setPos] = useState(52);
   const stageRef = useRef(null);
   const draggingRef = useRef(false);
 
   const preset = PRESETS[presetIdx];
+  const eyebrow = copy?.eyebrow || "COLOR SCIENCE & RETOUCHING";
+  const headingPrefix = copy?.headingPrefix || "DRAG TO COMPARE";
+  const headingAccent = copy?.headingAccent || "RAW vs GRADED.";
 
   function updateFromClientX(clientX) {
     const el = stageRef.current;
@@ -50,10 +53,10 @@ export function BeforeAfterSlider() {
       <div className="grade-lab-head">
         <div>
           <span className="eyebrow">
-            <i /> COLOR SCIENCE &amp; RETOUCHING
+            <i /> {eyebrow}
           </span>
           <h3>
-            DRAG TO COMPARE <em>RAW vs GRADED.</em>
+            {headingPrefix} <em>{headingAccent}</em>
           </h3>
         </div>
         <div className="grade-presets" role="tablist" aria-label="Color grading presets">

@@ -19,7 +19,7 @@ router.put("/", verifyAdmin, async (req, res) => {
     const allowed = [
       "heroVideoUrl", "heroPosterUrl", "showreelUrl",
       "contactEmail", "instagramUrl", "whatsappNumber",
-      "studioTagline", "categoryThumbnails",
+      "studioTagline", "categoryThumbnails", "siteContent",
     ];
     const updates = Object.fromEntries(Object.entries(req.body).filter(([key]) => allowed.includes(key)));
     await settingsRef.set({ ...updates, updatedAt: new Date() }, { merge: true });

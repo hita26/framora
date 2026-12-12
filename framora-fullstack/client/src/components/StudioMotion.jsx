@@ -62,14 +62,15 @@ export function useSmoothScroll() {
   }, []);
 }
 
-export function StudioMarquee() {
+export function StudioMarquee({ items = MARQUEE_ITEMS }) {
+  const list = Array.isArray(items) && items.length ? items : MARQUEE_ITEMS;
   return (
     <div className="studio-marquee" aria-hidden="true">
       <div className="marquee-track">
         {[0, 1].map((dup) => (
           <div className="marquee-group" key={dup}>
-            {MARQUEE_ITEMS.map((item) => (
-              <span key={`${dup}-${item}`}>
+            {list.map((item, idx) => (
+              <span key={`${dup}-${idx}-${item}`}>
                 {item} <i />
               </span>
             ))}
@@ -106,9 +107,28 @@ function CountUp({ target, suffix, active }) {
   );
 }
 
-export function StudioStatsBar() {
+function parseStatValue(raw) {
+  const str = String(raw || "").trim();
+  const match = str.match(/^(\d+)(.*)$/);
+  if (!match) return null;
+  return { target: Number(match[1]), suffix: match[2] || "" };
+}
+
+export function StudioStatsBar({ stats }) {
   const ref = useRef(null);
   const [visible, setVisible] = useState(false);
+
+  const items = Array.isArray(stats) && stats.length
+    ? stats.map((s) => ({
+        raw: s.value,
+        parsed: parseStatValue(s.value),
+        label: s.label,
+      }))
+    : STUDIO_METRICS.map((m) => ({
+        raw: `${m.target}${m.suffix}`,
+        parsed: { target: m.target, suffix: m.suffix },
+        label: m.label,
+      }));
 
   useEffect(() => {
     const el = ref.current;
@@ -132,9 +152,13 @@ export function StudioStatsBar() {
   return (
     <section className="studio-stats-band section-wrap" ref={ref} aria-label="Studio track record">
       <div className="studio-stats-grid">
-        {STUDIO_METRICS.map((m) => (
-          <div className="studio-stat-cell" key={m.label}>
-            <CountUp target={m.target} suffix={m.suffix} active={visible} />
+        {items.map((m, idx) => (
+          <div className="studio-stat-cell" key={`${m.label}-${idx}`}>
+            {m.parsed ? (
+              <CountUp target={m.parsed.target} suffix={m.parsed.suffix} active={visible} />
+            ) : (
+              <b>{m.raw}</b>
+            )}
             <span>{m.label}</span>
           </div>
         ))}

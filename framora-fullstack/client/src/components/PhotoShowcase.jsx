@@ -160,7 +160,7 @@ function PhotoLightbox({ items, activeIndex, onClose, onNavigate }) {
   );
 }
 
-export function PhotoShowcase({ livePhotos }) {
+export function PhotoShowcase({ livePhotos, copy }) {
   const [activeCategory, setActiveCategory] = useState("ALL");
   const [lightboxIdx, setLightboxIdx] = useState(null);
 
@@ -188,15 +188,16 @@ export function PhotoShowcase({ livePhotos }) {
       <div className="section-head reveal">
         <div>
           <span className="eyebrow">
-            <i /> 01 / PHOTOGRAPHY &amp; STILLS
+            <i /> {copy?.eyebrow || "01 / PHOTOGRAPHY & STILLS"}
           </span>
           <h2>
-            CAPTURED IN <em>STILLNESS.</em>
+            {copy?.headingPrefix || "CAPTURED IN"} <em>{copy?.headingAccent || "STILLNESS."}</em>
           </h2>
         </div>
         <div className="section-head-note">
           <p>
-            Editorial weddings, sculpted portraits, luxury deliveries, and brand still-life — framed with natural light and film-grade color.
+            {copy?.description ||
+              "Editorial weddings, sculpted portraits, luxury deliveries, and brand still-life — framed with natural light and film-grade color."}
           </p>
           {usingPreview && (
             <span className="preview-badge">
