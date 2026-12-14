@@ -1,6 +1,6 @@
 import React, { Suspense, lazy, useEffect, useMemo, useState } from "react";
 import { Link, Route, Routes } from "react-router-dom";
-import { ArrowUpRight, Camera, Check, ChevronDown, Play, Sparkles } from "lucide-react";
+import { ArrowUpRight, Camera, Play, Sparkles } from "lucide-react";
 import { api } from "./api";
 import { firebaseConfigured } from "./firebaseConfig";
 import { localStore } from "./data/localStore";
@@ -12,7 +12,7 @@ import { mergeSiteContent } from "./data/siteContent";
 import { Header } from "./components/BrandHeader";
 import { HeroSlider } from "./components/HeroSlider";
 import { PhotoShowcase } from "./components/PhotoShowcase";
-import { CinematicCursor, StudioMarquee, StudioStatsBar, useSmoothScroll } from "./components/StudioMotion";
+import { CinematicCursor, StudioMarquee, useSmoothScroll } from "./components/StudioMotion";
 import { VideoModal, VideoShowcase } from "./components/VideoShowcase";
 
 const ClientGallery = lazy(() =>
@@ -188,7 +188,6 @@ function Home() {
   const [settings, setSettings] = useState({});
   const [selectedVideo, setSelectedVideo] = useState(null);
   const [selectedCategory, setSelectedCategory] = useState("");
-  const [openFaq, setOpenFaq] = useState(0);
 
   function selectEnquiryService(category) {
     setSelectedCategory(category);
@@ -255,8 +254,6 @@ function Home() {
 
         <PhotoShowcase livePhotos={livePhotos} copy={content.photography} />
 
-        <StudioStatsBar stats={content.stats} aboutCopy={content.about} />
-
         <VideoShowcase
           liveVideos={liveVideos}
           settings={settings}
@@ -264,94 +261,6 @@ function Home() {
           selectedVideoOpen={Boolean(selectedVideo)}
           copy={content.videography}
         />
-
-        <section className="packages-section section-wrap" id="packages">
-          <div className="section-head reveal">
-            <div>
-              <span className="eyebrow">
-                <i /> {content.packagesSection.eyebrow}
-              </span>
-              <h2>
-                {content.packagesSection.headingPrefix} <em>{content.packagesSection.headingAccent}</em>
-              </h2>
-            </div>
-            <div className="section-head-note">
-              <p>{content.packagesSection.description}</p>
-            </div>
-          </div>
-
-          <div className="packages-grid">
-            {content.packages.map((pkg, i) => (
-              <article
-                className={`package-card reveal${pkg.featured ? " featured" : ""}`}
-                style={{ "--d": `${i * 90}ms` }}
-                key={`${pkg.code}-${i}`}
-              >
-                <div className="package-top">
-                  <span className="eyebrow">
-                    <i /> {pkg.tag}
-                  </span>
-                  <span className="craft-num">{pkg.code}</span>
-                </div>
-                <h3>{pkg.name}</h3>
-                <p className="package-summary">{pkg.summary}</p>
-                <span className="package-turnaround">{pkg.turnaround}</span>
-                <ul className="package-list">
-                  {(pkg.highlights || []).map((item, idx) => (
-                    <li key={`${item}-${idx}`}>
-                      <Check size={14} />
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
-                <button
-                  type="button"
-                  className={`round-link${pkg.featured ? " primary" : ""}`}
-                  onClick={() => selectEnquiryService(pkg.enquiryCategory)}
-                >
-                  {content.packagesSection.ctaLabel || "INQUIRE THIS PACKAGE"} <ArrowUpRight size={15} />
-                </button>
-              </article>
-            ))}
-          </div>
-        </section>
-
-        <section className="faq-section section-wrap" id="faq">
-          <div className="faq-shell">
-            <div className="faq-intro reveal">
-              <span className="eyebrow">
-                <i /> {content.faqSection.eyebrow}
-              </span>
-              <h2>
-                {content.faqSection.headingPrefix} <em>{content.faqSection.headingAccent}</em>
-              </h2>
-              <p>{content.faqSection.description}</p>
-            </div>
-            <div className="faq-list">
-              {content.faqs.map((item, idx) => {
-                const isOpen = openFaq === idx;
-                return (
-                  <div className={`faq-item${isOpen ? " open" : ""}`} key={`${item.q}-${idx}`}>
-                    <button
-                      type="button"
-                      className="faq-trigger"
-                      aria-expanded={isOpen}
-                      onClick={() => setOpenFaq(isOpen ? -1 : idx)}
-                    >
-                      <span>{item.q}</span>
-                      <ChevronDown size={16} />
-                    </button>
-                    <div className="faq-body" aria-hidden={!isOpen}>
-                      <div className="faq-body-inner">
-                        <p className="faq-answer">{item.a}</p>
-                      </div>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        </section>
 
         <section className="statement">
           <span className="eyebrow">
@@ -427,7 +336,7 @@ function NotFound() {
   return (
     <>
       <CinematicCursor />
-      <Header logoUrl={settings.logoUrl} navCopy={content.nav} />
+      <Header />
       <main className="not-found-page">
         <div className="not-found-card">
           <span className="eyebrow">

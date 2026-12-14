@@ -1,13 +1,10 @@
 import React, { useEffect, useState } from "react";
-import { ArrowUpRight, Plus, RotateCcw, Trash2 } from "lucide-react";
-import { DEFAULT_SITE_CONTENT, mergeSiteContent } from "../data/siteContent";
-import { ENQUIRY_CATEGORIES } from "../data/catalog";
+import { ArrowUpRight, RotateCcw } from "lucide-react";
+import { mergeSiteContent } from "../data/siteContent";
 
 const SUB_TABS = [
   { id: "hero", label: "HERO & MARQUEE" },
-  { id: "sections", label: "STATS & HEADINGS" },
-  { id: "packages", label: "PACKAGES" },
-  { id: "social", label: "FAQ" },
+  { id: "sections", label: "HEADINGS & COPY" },
 ];
 
 export function ContentEditor({ settings, onSaveContent, busy, setConfirmDialog }) {
@@ -25,24 +22,10 @@ export function ContentEditor({ settings, onSaveContent, busy, setConfirmDialog 
     }));
   };
 
-  const updateArrayItem = (arrayKey, idx, field, value) => {
-    setDraft((prev) => ({
-      ...prev,
-      [arrayKey]: prev[arrayKey].map((item, i) => (i === idx ? { ...item, [field]: value } : item)),
-    }));
-  };
-
-  const removeArrayItem = (arrayKey, idx) => {
-    setDraft((prev) => ({
-      ...prev,
-      [arrayKey]: prev[arrayKey].filter((_, i) => i !== idx),
-    }));
-  };
-
   function handleReset() {
     setConfirmDialog({
       title: "Reset all text content?",
-      message: "Restore default copy for Hero, Packages, Testimonials, FAQs, and Headings? Click Save after resetting to publish.",
+      message: "Restore default copy for Hero, Marquee, and Section Headings? Click Save after resetting to publish.",
       confirmLabel: "RESET TO DEFAULTS",
       onConfirm: () => setDraft(mergeSiteContent({})),
     });
@@ -98,15 +81,7 @@ export function ContentEditor({ settings, onSaveContent, busy, setConfirmDialog 
             <input value={draft.nav.videography} onChange={(e) => setGroup("nav", "videography", e.target.value)} />
           </label>
           <label>
-            Nav link 3 (Packages)
-            <input value={draft.nav.packages} onChange={(e) => setGroup("nav", "packages", e.target.value)} />
-          </label>
-          <label>
-            Nav link 4 (FAQ)
-            <input value={draft.nav.faq} onChange={(e) => setGroup("nav", "faq", e.target.value)} />
-          </label>
-          <label>
-            Nav link 5 (Contact)
+            Nav link 3 (Contact)
             <input value={draft.nav.contact} onChange={(e) => setGroup("nav", "contact", e.target.value)} />
           </label>
           <label>
@@ -175,22 +150,6 @@ export function ContentEditor({ settings, onSaveContent, busy, setConfirmDialog 
 
       {subTab === "sections" && (
         <div className="cms-stack">
-          <h3 className="cms-subheading">Studio Track Record Stats (4 Metrics)</h3>
-          <div className="form-grid">
-            {draft.stats.map((st, idx) => (
-              <React.Fragment key={idx}>
-                <label>
-                  Stat {idx + 1} Value
-                  <input value={st.value} onChange={(e) => updateArrayItem("stats", idx, "value", e.target.value)} />
-                </label>
-                <label>
-                  Stat {idx + 1} Label
-                  <input value={st.label} onChange={(e) => updateArrayItem("stats", idx, "label", e.target.value)} />
-                </label>
-              </React.Fragment>
-            ))}
-          </div>
-
           <h3 className="cms-subheading">Section Headings &amp; Footer</h3>
           <div className="form-grid">
             <label>
@@ -242,155 +201,6 @@ export function ContentEditor({ settings, onSaveContent, busy, setConfirmDialog 
               <input value={draft.footer.copyright} onChange={(e) => setGroup("footer", "copyright", e.target.value)} />
             </label>
           </div>
-        </div>
-      )}
-
-      {subTab === "packages" && (
-        <div className="cms-stack">
-          <div className="form-grid">
-            <label>
-              Packages heading
-              <input value={draft.packagesSection.headingPrefix} onChange={(e) => setGroup("packagesSection", "headingPrefix", e.target.value)} />
-            </label>
-            <label>
-              Packages italic word
-              <input value={draft.packagesSection.headingAccent} onChange={(e) => setGroup("packagesSection", "headingAccent", e.target.value)} />
-            </label>
-            <label>
-              Package button label
-              <input value={draft.packagesSection.ctaLabel} onChange={(e) => setGroup("packagesSection", "ctaLabel", e.target.value)} />
-            </label>
-            <label className="wide">
-              Packages description
-              <input value={draft.packagesSection.description} onChange={(e) => setGroup("packagesSection", "description", e.target.value)} />
-            </label>
-          </div>
-
-          {draft.packages.map((pkg, idx) => (
-            <div className="cms-block" key={`${pkg.code}-${idx}`}>
-              <div className="cms-block-head">
-                <b>PACKAGE {String(idx + 1).padStart(2, "0")}</b>
-                <button type="button" className="text-button" onClick={() => removeArrayItem("packages", idx)}>
-                  <Trash2 size={13} style={{ verticalAlign: "middle", marginRight: 4 }} /> REMOVE
-                </button>
-              </div>
-              <div className="form-grid">
-                <label>
-                  Name
-                  <input value={pkg.name} onChange={(e) => updateArrayItem("packages", idx, "name", e.target.value)} />
-                </label>
-                <label>
-                  Tag
-                  <input value={pkg.tag} onChange={(e) => updateArrayItem("packages", idx, "tag", e.target.value)} />
-                </label>
-                <label>
-                  Turnaround / Price badge
-                  <input value={pkg.turnaround} onChange={(e) => updateArrayItem("packages", idx, "turnaround", e.target.value)} />
-                </label>
-                <label>
-                  Pre-selected enquiry service
-                  <select
-                    value={pkg.enquiryCategory}
-                    onChange={(e) => updateArrayItem("packages", idx, "enquiryCategory", e.target.value)}
-                  >
-                    {ENQUIRY_CATEGORIES.map((c) => (
-                      <option key={c}>{c}</option>
-                    ))}
-                  </select>
-                </label>
-                <label className="wide">
-                  Summary
-                  <input value={pkg.summary} onChange={(e) => updateArrayItem("packages", idx, "summary", e.target.value)} />
-                </label>
-                <label className="wide">
-                  Highlights (one per line)
-                  <textarea
-                    rows="3"
-                    value={(pkg.highlights || []).join("\n")}
-                    onChange={(e) =>
-                      updateArrayItem(
-                        "packages",
-                        idx,
-                        "highlights",
-                        e.target.value.split("\n").map((s) => s.trim()).filter(Boolean)
-                      )
-                    }
-                  />
-                </label>
-                <label className="check-label">
-                  <input
-                    type="checkbox"
-                    checked={!!pkg.featured}
-                    onChange={(e) => updateArrayItem("packages", idx, "featured", e.target.checked)}
-                  />
-                  Highlight as featured package
-                </label>
-              </div>
-            </div>
-          ))}
-
-          <button
-            type="button"
-            className="text-button"
-            onClick={() =>
-              setDraft((prev) => ({
-                ...prev,
-                packages: [
-                  ...prev.packages,
-                  {
-                    code: String(prev.packages.length + 1).padStart(2, "0"),
-                    name: "New Custom Package",
-                    tag: "CUSTOM",
-                    turnaround: "7 DAYS DELIVERY",
-                    summary: "Describe what is included in this shoot tier.",
-                    enquiryCategory: ENQUIRY_CATEGORIES[0],
-                    highlights: ["Full-day coverage", "Color-graded delivery"],
-                    featured: false,
-                  },
-                ],
-              }))
-            }
-          >
-            <Plus size={14} style={{ verticalAlign: "middle", marginRight: 4 }} /> ADD PACKAGE
-          </button>
-        </div>
-      )}
-
-      {subTab === "social" && (
-        <div className="cms-stack">
-          <h3 className="cms-subheading">Frequently Asked Questions</h3>
-          {draft.faqs.map((f, idx) => (
-            <div className="cms-block" key={idx}>
-              <div className="cms-block-head">
-                <b>FAQ {idx + 1}</b>
-                <button type="button" className="text-button" onClick={() => removeArrayItem("faqs", idx)}>
-                  <Trash2 size={13} style={{ verticalAlign: "middle", marginRight: 4 }} /> REMOVE
-                </button>
-              </div>
-              <div className="form-grid">
-                <label className="wide">
-                  Question
-                  <input value={f.q} onChange={(e) => updateArrayItem("faqs", idx, "q", e.target.value)} />
-                </label>
-                <label className="wide">
-                  Answer
-                  <textarea rows="2" value={f.a} onChange={(e) => updateArrayItem("faqs", idx, "a", e.target.value)} />
-                </label>
-              </div>
-            </div>
-          ))}
-          <button
-            type="button"
-            className="text-button"
-            onClick={() =>
-              setDraft((prev) => ({
-                ...prev,
-                faqs: [...prev.faqs, { q: "New question?", a: "Answer goes here." }],
-              }))
-            }
-          >
-            <Plus size={14} style={{ verticalAlign: "middle", marginRight: 4 }} /> ADD FAQ
-          </button>
         </div>
       )}
 

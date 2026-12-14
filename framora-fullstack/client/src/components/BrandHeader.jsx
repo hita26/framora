@@ -82,8 +82,6 @@ export function Header({ logoUrl = "", navCopy }) {
         <nav aria-label="Primary navigation">
           <a href="/#photography">{nav.photography}</a>
           <a href="/#videography">{nav.videography}</a>
-          <a href="/#packages">{nav.packages}</a>
-          <a href="/#faq">{nav.faq}</a>
           <a href="/#contact">{nav.contact}</a>
         </nav>
         <div className="header-actions">
@@ -113,17 +111,11 @@ export function Header({ logoUrl = "", navCopy }) {
           <a href="/#videography" onClick={() => setMenuOpen(false)}>
             <span>02</span> {nav.videography}
           </a>
-          <a href="/#packages" onClick={() => setMenuOpen(false)}>
-            <span>03</span> {nav.packages}
-          </a>
-          <a href="/#faq" onClick={() => setMenuOpen(false)}>
-            <span>04</span> {nav.faq}
-          </a>
           <a href="/#contact" onClick={() => setMenuOpen(false)}>
-            <span>05</span> {nav.contact}
+            <span>03</span> {nav.contact}
           </a>
           <Link to="/admin" onClick={() => setMenuOpen(false)}>
-            <span>06</span> ADMIN PORTAL
+            <span>04</span> ADMIN PORTAL
           </Link>
           <a className="mobile-nav-cta" href="/#contact" onClick={() => setMenuOpen(false)}>
             {nav.cta} <ArrowUpRight size={16} />
