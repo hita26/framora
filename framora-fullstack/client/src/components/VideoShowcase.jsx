@@ -8,7 +8,7 @@ import {
   VIDEO_ICO,
   pad,
 } from "../data/catalog";
-import { getHoverVideoPreviewUrl, optimizeImageUrl } from "../data/cloudinaryUrl";
+import { optimizeImageUrl } from "../data/cloudinaryUrl";
 
 export function VideoModal({ project, close, onBookSimilar }) {
   const closeBtnRef = useRef(null);
@@ -118,23 +118,6 @@ export function VideoModal({ project, close, onBookSimilar }) {
         </div>
       </div>
     </div>
-  );
-}
-
-function HoverVideoTile({ project, className, onClick, children }) {
-  const [hovering, setHovering] = useState(false);
-  const previewUrl = project.videoUrl ? getHoverVideoPreviewUrl(project.videoUrl) : "";
-
-  return (
-    <button
-      type="button"
-      className={className}
-      onClick={onClick}
-      onMouseEnter={() => previewUrl && setHovering(true)}
-      onMouseLeave={() => setHovering(false)}
-    >
-      {children(hovering ? previewUrl : "")}
-    </button>
   );
 }
 
@@ -268,8 +251,6 @@ export function VideoShowcase({ liveVideos, settings, onPlayVideo, selectedVideo
   }, [view]);
 
   const inCat = (i) => sourceVideos.filter((p) => p.category === VIDEO_CATEGORIES[i]);
-  const featuredVideos = sourceVideos.filter((v) => v.featured).slice(0, 3);
-  const reelSource = featuredVideos.length ? featuredVideos : sourceVideos.slice(0, 3);
 
   function open(i) {
     workScrollY.current = window.scrollY;
@@ -338,51 +319,6 @@ export function VideoShowcase({ liveVideos, settings, onPlayVideo, selectedVideo
               )}
             </div>
           </div>
-
-          {reelSource.length > 0 && (
-            <div className="featured-films">
-              <div className="featured-films-head">
-                <span className="eyebrow">
-                  <i /> LATEST MOTION RELEASES
-                </span>
-                <span>CLICK TO PLAY IN CINEMA MODE</span>
-              </div>
-              <div className="featured-films-grid">
-                {reelSource.map((v) => (
-                  <HoverVideoTile project={v} className="film-tile" key={v.id} onClick={() => onPlayVideo(v)}>
-                    {(previewSrc) => (
-                      <>
-                        <div className="film-thumb">
-                          {v.thumbnailUrl ? (
-                            <img src={optimizeImageUrl(v.thumbnailUrl, 900)} alt={v.title} loading="lazy" />
-                          ) : (
-                            <div className="film-fallback">FRAMORA</div>
-                          )}
-                          {previewSrc && (
-                            <video
-                              className="hover-preview-video"
-                              src={previewSrc}
-                              autoPlay
-                              muted
-                              loop
-                              playsInline
-                            />
-                          )}
-                          <span className="film-play">
-                            <Play size={16} />
-                          </span>
-                        </div>
-                        <div className="film-copy">
-                          <span>{v.category}</span>
-                          <h4>{v.title}</h4>
-                        </div>
-                      </>
-                    )}
-                  </HoverVideoTile>
-                ))}
-              </div>
-            </div>
-          )}
 
           <div className="cgrid">
             {VIDEO_CATEGORIES.map((c, i) => (
