@@ -1,6 +1,6 @@
 import React, { Suspense, lazy, useEffect, useMemo, useState } from "react";
 import { Link, Route, Routes } from "react-router-dom";
-import { ArrowUpRight, Camera, Check, ChevronDown, Play, Quote, Sparkles } from "lucide-react";
+import { ArrowUpRight, Camera, Check, ChevronDown, Play, Sparkles } from "lucide-react";
 import { api } from "./api";
 import { firebaseConfigured } from "./firebaseConfig";
 import { localStore } from "./data/localStore";
@@ -10,7 +10,6 @@ import {
 } from "./data/catalog";
 import { mergeSiteContent } from "./data/siteContent";
 import { Header } from "./components/BrandHeader";
-import { BeforeAfterSlider } from "./components/BeforeAfterSlider";
 import { HeroSlider } from "./components/HeroSlider";
 import { PhotoShowcase } from "./components/PhotoShowcase";
 import { CinematicCursor, StudioMarquee, StudioStatsBar, useSmoothScroll } from "./components/StudioMotion";
@@ -254,24 +253,6 @@ function Home() {
 
         <StudioMarquee items={content.marqueeItems} />
 
-        <section className="craft-band section-wrap" id="craft">
-          <div className="craft-grid">
-            {content.capabilities.map((cap, i) => (
-              <article className="craft-card reveal" style={{ "--d": `${i * 80}ms` }} key={`${cap.code}-${i}`}>
-                <div className="craft-top">
-                  <span className="eyebrow">
-                    <i /> {cap.label}
-                  </span>
-                  <span className="craft-num">{cap.code}</span>
-                </div>
-                <h3>{cap.title}</h3>
-                <p>{cap.detail}</p>
-              </article>
-            ))}
-          </div>
-          <BeforeAfterSlider copy={content.grading} />
-        </section>
-
         <PhotoShowcase livePhotos={livePhotos} copy={content.photography} />
 
         <StudioStatsBar stats={content.stats} aboutCopy={content.about} />
@@ -331,29 +312,6 @@ function Home() {
                   {content.packagesSection.ctaLabel || "INQUIRE THIS PACKAGE"} <ArrowUpRight size={15} />
                 </button>
               </article>
-            ))}
-          </div>
-        </section>
-
-        <section className="testimonials-section section-wrap" aria-label="Client words">
-          <div className="testimonials-head reveal">
-            <span className="eyebrow">
-              <i /> {content.testimonialsSection.eyebrow}
-            </span>
-            <h2>
-              {content.testimonialsSection.headingPrefix} <em>{content.testimonialsSection.headingAccent}</em>
-            </h2>
-          </div>
-          <div className="testimonials-grid">
-            {content.testimonials.map((t, i) => (
-              <blockquote className="testimonial-card reveal" style={{ "--d": `${i * 90}ms` }} key={`${t.author}-${i}`}>
-                <Quote size={18} className="testimonial-quote-icon" aria-hidden="true" />
-                <p>“{t.quote}”</p>
-                <div className="testimonial-author">
-                  <b>{t.author}</b>
-                  <span>{t.context}</span>
-                </div>
-              </blockquote>
             ))}
           </div>
         </section>

@@ -5,9 +5,9 @@ import { ENQUIRY_CATEGORIES } from "../data/catalog";
 
 const SUB_TABS = [
   { id: "hero", label: "HERO & MARQUEE" },
-  { id: "sections", label: "CRAFT, STATS & HEADINGS" },
+  { id: "sections", label: "STATS & HEADINGS" },
   { id: "packages", label: "PACKAGES" },
-  { id: "social", label: "TESTIMONIALS & FAQ" },
+  { id: "social", label: "FAQ" },
 ];
 
 export function ContentEditor({ settings, onSaveContent, busy, setConfirmDialog }) {
@@ -175,26 +175,6 @@ export function ContentEditor({ settings, onSaveContent, busy, setConfirmDialog 
 
       {subTab === "sections" && (
         <div className="cms-stack">
-          <h3 className="cms-subheading">Studio Craft Cards (3 Pillars)</h3>
-          {draft.capabilities.map((cap, idx) => (
-            <div className="cms-block" key={`${cap.code}-${idx}`}>
-              <div className="form-grid">
-                <label>
-                  Label
-                  <input value={cap.label} onChange={(e) => updateArrayItem("capabilities", idx, "label", e.target.value)} />
-                </label>
-                <label>
-                  Title
-                  <input value={cap.title} onChange={(e) => updateArrayItem("capabilities", idx, "title", e.target.value)} />
-                </label>
-                <label className="wide">
-                  Description
-                  <input value={cap.detail} onChange={(e) => updateArrayItem("capabilities", idx, "detail", e.target.value)} />
-                </label>
-              </div>
-            </div>
-          ))}
-
           <h3 className="cms-subheading">Studio Track Record Stats (4 Metrics)</h3>
           <div className="form-grid">
             {draft.stats.map((st, idx) => (
@@ -256,14 +236,6 @@ export function ContentEditor({ settings, onSaveContent, busy, setConfirmDialog 
             <label>
               Contact submit button
               <input value={draft.contact.submitLabel} onChange={(e) => setGroup("contact", "submitLabel", e.target.value)} />
-            </label>
-            <label>
-              Grading slider heading
-              <input value={draft.grading.headingPrefix} onChange={(e) => setGroup("grading", "headingPrefix", e.target.value)} />
-            </label>
-            <label>
-              Grading slider italic word
-              <input value={draft.grading.headingAccent} onChange={(e) => setGroup("grading", "headingAccent", e.target.value)} />
             </label>
             <label className="wide">
               Footer copyright text
@@ -386,48 +358,7 @@ export function ContentEditor({ settings, onSaveContent, busy, setConfirmDialog 
 
       {subTab === "social" && (
         <div className="cms-stack">
-          <h3 className="cms-subheading">Client Testimonials</h3>
-          {draft.testimonials.map((t, idx) => (
-            <div className="cms-block" key={idx}>
-              <div className="cms-block-head">
-                <b>TESTIMONIAL {idx + 1}</b>
-                <button type="button" className="text-button" onClick={() => removeArrayItem("testimonials", idx)}>
-                  <Trash2 size={13} style={{ verticalAlign: "middle", marginRight: 4 }} /> REMOVE
-                </button>
-              </div>
-              <div className="form-grid">
-                <label>
-                  Client name
-                  <input value={t.author} onChange={(e) => updateArrayItem("testimonials", idx, "author", e.target.value)} />
-                </label>
-                <label>
-                  Shoot context / city
-                  <input value={t.context} onChange={(e) => updateArrayItem("testimonials", idx, "context", e.target.value)} />
-                </label>
-                <label className="wide">
-                  Quote
-                  <textarea rows="2" value={t.quote} onChange={(e) => updateArrayItem("testimonials", idx, "quote", e.target.value)} />
-                </label>
-              </div>
-            </div>
-          ))}
-          <button
-            type="button"
-            className="text-button"
-            onClick={() =>
-              setDraft((prev) => ({
-                ...prev,
-                testimonials: [
-                  ...prev.testimonials,
-                  { quote: "Amazing experience!", author: "Client Name", context: "Shoot Type · City" },
-                ],
-              }))
-            }
-          >
-            <Plus size={14} style={{ verticalAlign: "middle", marginRight: 4 }} /> ADD TESTIMONIAL
-          </button>
-
-          <h3 className="cms-subheading" style={{ marginTop: 26 }}>Frequently Asked Questions</h3>
+          <h3 className="cms-subheading">Frequently Asked Questions</h3>
           {draft.faqs.map((f, idx) => (
             <div className="cms-block" key={idx}>
               <div className="cms-block-head">
