@@ -9,6 +9,10 @@ export function Brand({ className = "", logoUrl = "" }) {
         className="brand-full-logo"
         src={logoUrl || "/framora-logo.png"}
         alt="FRAMORA Visual Production Studio"
+        width={560}
+        height={157}
+        fetchPriority="high"
+        decoding="sync"
       />
     </Link>
   );
