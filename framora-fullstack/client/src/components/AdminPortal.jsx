@@ -5,6 +5,8 @@ import {
   ArrowUpRight,
   Camera,
   Check,
+  ChevronDown,
+  ChevronUp,
   Copy,
   ExternalLink,
   Eye,
@@ -33,6 +35,7 @@ import {
 import { auth, firebaseConfigured } from "../firebase";
 import { api, uploadToCloudinary } from "../api";
 import { fileToLocalPreviewUrl, localStore } from "../data/localStore";
+import { DEFAULT_HERO_SLIDES } from "../data/siteContent";
 import { ContentEditor } from "./ContentEditor";
 import {
   PHOTO_CATEGORIES,
@@ -706,6 +709,7 @@ function AdminDashboard({ user, localMode = false, onLocalSignOut }) {
   const [settings, setSettings] = useState({
     heroVideoUrl: "",
     heroPosterUrl: "",
+    heroSlides: [],
     showreelUrl: "",
     studioTagline: "",
     contactEmail: "",
@@ -917,6 +921,65 @@ function AdminDashboard({ user, localMode = false, onLocalSignOut }) {
     } finally {
       setBusy(false);
     }
+  }
+
+  const editableHeroSlides =
+    Array.isArray(settings.heroSlides) && settings.heroSlides.length
+      ? settings.heroSlides
+      : DEFAULT_HERO_SLIDES;
+
+  function setHeroSlidesList(updater) {
+    setSettings((prev) => {
+      const current =
+        Array.isArray(prev.heroSlides) && prev.heroSlides.length
+          ? prev.heroSlides
+          : DEFAULT_HERO_SLIDES.map((s) => ({ ...s }));
+      return { ...prev, heroSlides: updater(current) };
+    });
+  }
+
+  function updateHeroSlide(index, patch) {
+    setHeroSlidesList((list) => list.map((item, i) => (i === index ? { ...item, ...patch } : item)));
+  }
+
+  function addHeroSlide() {
+    setHeroSlidesList((list) => [
+      ...list,
+      {
+        id: `hero-slide-${Date.now()}`,
+        tag: `${pad(list.length + 1)} · FEATURED FRAME`,
+        imageUrl: "/showcase/cinema-frame.jpg",
+        videoUrl: "",
+        titlePrefix: "",
+        titleAccent: "",
+        titleLine2: "",
+        subtitleLine1: "",
+        subtitleLine2: "",
+      },
+    ]);
+  }
+
+  function moveHeroSlide(index, delta) {
+    setHeroSlidesList((list) => {
+      const nextIdx = index + delta;
+      if (nextIdx < 0 || nextIdx >= list.length) return list;
+      const copy = [...list];
+      const [moved] = copy.splice(index, 1);
+      copy.splice(nextIdx, 0, moved);
+      return copy;
+    });
+  }
+
+  function removeHeroSlide(index) {
+    setHeroSlidesList((list) => list.filter((_, i) => i !== index));
+  }
+
+  function resetHeroSlides() {
+    setSettings((prev) => ({
+      ...prev,
+      heroSlides: DEFAULT_HERO_SLIDES.map((s) => ({ ...s })),
+    }));
+    setNotice("Hero slides reset to studio defaults. Click Save Settings to publish.");
   }
 
   async function saveContent(nextSiteContent) {
@@ -1557,6 +1620,156 @@ function AdminDashboard({ user, localMode = false, onLocalSignOut }) {
                   />
                 </div>
               </div>
+            </div>
+
+            <div className="admin-slides-header">
+              <div>
+                <span className="eyebrow">ANIMATED HERO CAROUSEL</span>
+                <h3>HERO SLIDER FRAMES ({editableHeroSlides.length})</h3>
+              </div>
+              <div className="admin-slides-actions">
+                <button type="button" className="btn-outline" onClick={resetHeroSlides}>
+                  <RotateCcw size={14} /> Reset Defaults
+                </button>
+                <button
+                  type="button"
+                  className="btn-gold"
+                  onClick={addHeroSlide}
+                  disabled={editableHeroSlides.length >= 8}
+                >
+                  <Plus size={14} /> Add Hero Slide
+                </button>
+              </div>
+            </div>
+
+            <div className="admin-slides-list">
+              {editableHeroSlides.map((slide, idx) => (
+                <div className="admin-slide-card" key={`${slide.id || "slide"}-${idx}`}>
+                  <div className="admin-slide-media">
+                    <div className="admin-slide-thumb">
+                      {slide.videoUrl ? (
+                        <video src={slide.videoUrl} poster={slide.imageUrl || undefined} muted loop autoPlay playsInline />
+                      ) : slide.imageUrl ? (
+                        <img src={slide.imageUrl} alt={`Hero slide ${idx + 1}`} />
+                      ) : (
+                        <div className="preview-empty">
+                          <ImageIcon size={20} />
+                        </div>
+                      )}
+                      <span className="admin-slide-badge">SLIDE {pad(idx + 1)}</span>
+                    </div>
+                    <MediaDropzone
+                      label="Upload slide photo"
+                      hint="JPG / PNG / WebP"
+                      accept="image/*"
+                      busy={busy}
+                      onFiles={(files) => {
+                        const file = files[0];
+                        if (!file) return;
+                        setBusy(true);
+                        uploadMediaFile(file, localMode)
+                          .then((url) => {
+                            updateHeroSlide(idx, { imageUrl: url });
+                            setNotice(`Slide ${pad(idx + 1)} photo updated. Save Settings to publish.`);
+                          })
+                          .catch((err) => setNotice(err.message))
+                          .finally(() => setBusy(false));
+                      }}
+                    />
+                    <div className="admin-slide-controls">
+                      <button
+                        type="button"
+                        className="icon-button"
+                        onClick={() => moveHeroSlide(idx, -1)}
+                        disabled={idx === 0}
+                        title="Move slide up"
+                        aria-label="Move slide up"
+                      >
+                        <ChevronUp size={15} />
+                      </button>
+                      <button
+                        type="button"
+                        className="icon-button"
+                        onClick={() => moveHeroSlide(idx, 1)}
+                        disabled={idx === editableHeroSlides.length - 1}
+                        title="Move slide down"
+                        aria-label="Move slide down"
+                      >
+                        <ChevronDown size={15} />
+                      </button>
+                      <button
+                        type="button"
+                        className="icon-button danger"
+                        onClick={() => removeHeroSlide(idx)}
+                        disabled={editableHeroSlides.length <= 1}
+                        title="Remove slide"
+                        aria-label="Remove slide"
+                      >
+                        <Trash2 size={14} />
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="admin-slide-fields">
+                    <label>
+                      Slide Tag (Badge)
+                      <input
+                        value={slide.tag || ""}
+                        onChange={(e) => updateHeroSlide(idx, { tag: e.target.value })}
+                        placeholder="01 · HERITAGE WEDDINGS"
+                      />
+                    </label>
+                    <label className="wide-2">
+                      Photo URL
+                      <input
+                        value={slide.imageUrl || ""}
+                        onChange={(e) => updateHeroSlide(idx, { imageUrl: e.target.value })}
+                        placeholder="/showcase/wedding-stills.jpg or Cloudinary URL"
+                      />
+                    </label>
+                    <label>
+                      Title Prefix (optional)
+                      <input
+                        value={slide.titlePrefix || ""}
+                        onChange={(e) => updateHeroSlide(idx, { titlePrefix: e.target.value })}
+                        placeholder="Uses default hero title if blank"
+                      />
+                    </label>
+                    <label>
+                      Italic Gold Accent
+                      <input
+                        value={slide.titleAccent || ""}
+                        onChange={(e) => updateHeroSlide(idx, { titleAccent: e.target.value })}
+                        placeholder="CINEMA"
+                      />
+                    </label>
+                    <label>
+                      Title Line 2
+                      <input
+                        value={slide.titleLine2 || ""}
+                        onChange={(e) => updateHeroSlide(idx, { titleLine2: e.target.value })}
+                        placeholder="THAT SPEAK."
+                      />
+                    </label>
+                    <label className="wide-2">
+                      Subtitle Line 1 (optional)
+                      <input
+                        value={slide.subtitleLine1 || ""}
+                        onChange={(e) => updateHeroSlide(idx, { subtitleLine1: e.target.value })}
+                        placeholder="Leave blank to keep default hero subtitle"
+                      />
+                    </label>
+                    <label>
+                      Video MP4 URL (optional)
+                      <input
+                        value={slide.videoUrl || ""}
+                        onChange={(e) => updateHeroSlide(idx, { videoUrl: e.target.value })}
+                        placeholder="Cloudinary MP4 URL"
+                      />
+                    </label>
+                  </div>
+                </div>
+              ))}
             </div>
 
             <div className="form-grid" style={{ marginTop: 22 }}>

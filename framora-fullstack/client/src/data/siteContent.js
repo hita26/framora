@@ -5,6 +5,53 @@ import {
   STUDIO_TESTIMONIALS,
 } from "./catalog";
 
+export const DEFAULT_HERO_SLIDES = [
+  {
+    id: "hero-slide-1",
+    tag: "01 · ARCHITECTURE & CINEMA",
+    imageUrl: "/showcase/architecture-hero.jpg",
+    videoUrl: "",
+    titlePrefix: "",
+    titleAccent: "",
+    titleLine2: "",
+    subtitleLine1: "",
+    subtitleLine2: "",
+  },
+  {
+    id: "hero-slide-2",
+    tag: "02 · HERITAGE WEDDINGS",
+    imageUrl: "/showcase/wedding-stills.jpg",
+    videoUrl: "",
+    titlePrefix: "TIMELESS",
+    titleAccent: "VOWS",
+    titleLine2: "IN GOLD.",
+    subtitleLine1: "Destination weddings & multi-day celebrations documented with quiet honesty.",
+    subtitleLine2: "Natural golden-hour framing paired with archival film color science.",
+  },
+  {
+    id: "hero-slide-3",
+    tag: "03 · LUXURY AUTOMOTIVE",
+    imageUrl: "/showcase/automotive-stills.jpg",
+    videoUrl: "",
+    titlePrefix: "SCULPTED",
+    titleAccent: "MOTION",
+    titleLine2: "REVEALS.",
+    subtitleLine1: "Showroom car deliveries, rolling cinema sequences & crisp exhaust foley.",
+    subtitleLine2: "High-impact 4K reels and editorial stills built for collectors and dealers.",
+  },
+  {
+    id: "hero-slide-4",
+    tag: "04 · EDITORIAL PORTRAITS",
+    imageUrl: "/showcase/portrait-editorial.jpg",
+    videoUrl: "",
+    titlePrefix: "LIGHT,",
+    titleAccent: "SHADOW",
+    titleLine2: "& POISE.",
+    subtitleLine1: "Chiaroscuro studio portraiture, lookbooks, and commercial brand campaigns.",
+    subtitleLine2: "Full-frame prime optics engineered for depth, texture, and presence.",
+  },
+];
+
 export const DEFAULT_SITE_CONTENT = {
   nav: {
     photography: "PHOTOGRAPHY",

@@ -1,4 +1,5 @@
 import { CURATED_PHOTOS, CURATED_VIDEOS, DEFAULT_CATEGORY_COVERS } from "./catalog";
+import { DEFAULT_HERO_SLIDES } from "./siteContent";
 
 const KEYS = {
   projects: "framora_preview_projects_v1",
@@ -32,6 +33,7 @@ function writeJson(key, value) {
 const DEFAULT_SETTINGS = {
   heroVideoUrl: "",
   heroPosterUrl: "/showcase/architecture-hero.jpg",
+  heroSlides: DEFAULT_HERO_SLIDES.map((s) => ({ ...s })),
   showreelUrl: "",
   contactEmail: "hello@framora.in",
   whatsappNumber: "",

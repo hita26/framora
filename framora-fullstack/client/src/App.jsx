@@ -1,6 +1,6 @@
-import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from "react";
+import React, { Suspense, lazy, useEffect, useMemo, useState } from "react";
 import { Link, Route, Routes } from "react-router-dom";
-import { ArrowUpRight, Camera, Check, ChevronDown, Film, Play, Quote, Sparkles } from "lucide-react";
+import { ArrowUpRight, Camera, Check, ChevronDown, Play, Quote, Sparkles } from "lucide-react";
 import { api } from "./api";
 import { firebaseConfigured } from "./firebaseConfig";
 import { localStore } from "./data/localStore";
@@ -11,8 +11,9 @@ import {
 import { mergeSiteContent } from "./data/siteContent";
 import { Header } from "./components/BrandHeader";
 import { BeforeAfterSlider } from "./components/BeforeAfterSlider";
+import { HeroSlider } from "./components/HeroSlider";
 import { PhotoShowcase } from "./components/PhotoShowcase";
-import { CinematicCursor, StudioMarquee, StudioStatsBar, useHeroParallax, useSmoothScroll } from "./components/StudioMotion";
+import { CinematicCursor, StudioMarquee, StudioStatsBar, useSmoothScroll } from "./components/StudioMotion";
 import { VideoModal, VideoShowcase } from "./components/VideoShowcase";
 
 const ClientGallery = lazy(() =>
@@ -184,8 +185,6 @@ function EnquiryForm({ preselectedCategory = "", formIntro = "", submitLabel = "
 
 function Home() {
   useSmoothScroll();
-  const heroMediaRef = useRef(null);
-  useHeroParallax(heroMediaRef);
   const [projects, setProjects] = useState([]);
   const [settings, setSettings] = useState({});
   const [selectedVideo, setSelectedVideo] = useState(null);
@@ -244,7 +243,6 @@ function Home() {
     [projects]
   );
 
-  const heroPoster = settings.heroPosterUrl || "/showcase/architecture-hero.jpg";
   const content = useMemo(() => mergeSiteContent(settings), [settings]);
 
   return (
@@ -252,63 +250,7 @@ function Home() {
       <CinematicCursor />
       <Header logoUrl={settings.logoUrl} navCopy={content.nav} />
       <main>
-        <section className="hero">
-          {settings.heroVideoUrl ? (
-            <video
-              ref={heroMediaRef}
-              className="hero-video"
-              src={settings.heroVideoUrl}
-              poster={heroPoster}
-              autoPlay
-              muted
-              loop
-              playsInline
-            />
-          ) : (
-            <img ref={heroMediaRef} className="hero-photo" src={heroPoster} alt="" aria-hidden="true" />
-          )}
-          <div className="hero-shade" />
-          <div className="hero-grain" aria-hidden="true" />
-
-          <div className="hero-content">
-            <div className="hero-badges">
-              <span className="eyebrow">
-                <i /> {content.hero.eyebrow}
-              </span>
-              <span className="discipline-pill">
-                <Camera size={12} /> {content.hero.badgeLeft}
-              </span>
-              <span className="discipline-pill">
-                <Film size={12} /> {content.hero.badgeRight}
-              </span>
-            </div>
-
-            <h1>
-              {content.hero.titlePrefix} <em>{content.hero.titleAccent}</em>
-              <br />
-              {content.hero.titleLine2}
-            </h1>
-
-            <div className="hero-bottom">
-              <p>
-                {content.hero.subtitleLine1}
-                <br />
-                {content.hero.subtitleLine2}
-              </p>
-              <div className="hero-ctas">
-                <a href="#photography" className="round-link primary">
-                  <Camera size={15} /> {content.hero.primaryCta}
-                </a>
-                <a href="#videography" className="round-link">
-                  <Play size={14} /> {content.hero.secondaryCta} <ArrowUpRight size={16} />
-                </a>
-              </div>
-            </div>
-          </div>
-
-          <span className="hero-index">{content.hero.locationLabel}</span>
-          <span className="hero-scroll">{content.hero.scrollLabel}</span>
-        </section>
+        <HeroSlider settings={settings} heroCopy={content.hero} />
 
         <StudioMarquee items={content.marqueeItems} />
 
