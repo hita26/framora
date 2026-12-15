@@ -163,6 +163,7 @@ function PhotoLightbox({ items, activeIndex, onClose, onNavigate }) {
 export function PhotoShowcase({ livePhotos, copy }) {
   const [activeCategory, setActiveCategory] = useState("ALL");
   const [lightboxIdx, setLightboxIdx] = useState(null);
+  const trackRef = useRef(null);
 
   const usingPreview = livePhotos.length === 0;
   const sourcePhotos = usingPreview ? CURATED_PHOTOS : livePhotos;
@@ -183,12 +184,25 @@ export function PhotoShowcase({ livePhotos, copy }) {
     return sourcePhotos.filter((p) => p.category === activeCategory);
   }, [sourcePhotos, activeCategory]);
 
+  useEffect(() => {
+    if (trackRef.current) {
+      trackRef.current.scrollTo({ left: 0, behavior: "smooth" });
+    }
+  }, [activeCategory]);
+
+  function scrollTrack(dir) {
+    const el = trackRef.current;
+    if (!el) return;
+    const step = Math.max(240, Math.round(el.clientWidth * 0.65));
+    el.scrollBy({ left: dir * step, behavior: "smooth" });
+  }
+
   return (
-    <section className="photo-section section-wrap" id="photography">
+    <section className="photo-section photo-section--compact section-wrap" id="photography">
       <div className="section-head reveal">
         <div>
           <span className="eyebrow">
-            <i /> {copy?.eyebrow || "01 / PHOTOGRAPHY & STILLS"}
+            <i /> {copy?.eyebrow || "02 / PHOTOGRAPHY & STILLS"}
           </span>
           <h2>
             {copy?.headingPrefix || "CAPTURED IN"} <em>{copy?.headingAccent || "STILLNESS."}</em>
@@ -201,38 +215,61 @@ export function PhotoShowcase({ livePhotos, copy }) {
           </p>
           {usingPreview && (
             <span className="preview-badge">
-              <Sparkles size={12} /> CURATED STUDIO PREVIEW · UPLOAD YOUR OWN IN ADMIN
+              <Sparkles size={11} /> CURATED STUDIO PREVIEW · UPLOAD YOUR OWN IN ADMIN
             </span>
           )}
         </div>
       </div>
 
-      <div className="photo-filters" role="tablist" aria-label="Photography categories">
-        <button
-          type="button"
-          role="tab"
-          aria-selected={activeCategory === "ALL"}
-          className={`filter-pill${activeCategory === "ALL" ? " active" : ""}`}
-          onClick={() => setActiveCategory("ALL")}
-        >
-          ALL STILLS <span>{pad(sourcePhotos.length)}</span>
-        </button>
-        {categoriesWithCounts.map((cat) => (
+      <div className="photo-toolbar">
+        <div className="photo-filters" role="tablist" aria-label="Photography categories">
           <button
             type="button"
             role="tab"
-            key={cat.name}
-            aria-selected={activeCategory === cat.name}
-            className={`filter-pill${activeCategory === cat.name ? " active" : ""}`}
-            onClick={() => setActiveCategory(cat.name)}
+            aria-selected={activeCategory === "ALL"}
+            className={`filter-pill${activeCategory === "ALL" ? " active" : ""}`}
+            onClick={() => setActiveCategory("ALL")}
           >
-            {cat.name} <span>{pad(cat.count)}</span>
+            ALL STILLS <span>{pad(sourcePhotos.length)}</span>
           </button>
-        ))}
+          {categoriesWithCounts.map((cat) => (
+            <button
+              type="button"
+              role="tab"
+              key={cat.name}
+              aria-selected={activeCategory === cat.name}
+              className={`filter-pill${activeCategory === cat.name ? " active" : ""}`}
+              onClick={() => setActiveCategory(cat.name)}
+            >
+              {cat.name} <span>{pad(cat.count)}</span>
+            </button>
+          ))}
+        </div>
+
+        {filtered.length > 0 && (
+          <div className="photo-scroll-controls" aria-label="Scroll photography strip">
+            <button
+              type="button"
+              className="photo-scroll-btn"
+              onClick={() => scrollTrack(-1)}
+              aria-label="Scroll photos left"
+            >
+              <ChevronLeft size={16} />
+            </button>
+            <button
+              type="button"
+              className="photo-scroll-btn"
+              onClick={() => scrollTrack(1)}
+              aria-label="Scroll photos right"
+            >
+              <ChevronRight size={16} />
+            </button>
+          </div>
+        )}
       </div>
 
       {filtered.length ? (
-        <div className="photo-masonry">
+        <div className="photo-scroll-track" ref={trackRef} role="region" aria-label="Photography gallery strip">
           {filtered.map((item, idx) => {
             const cover = item.imageUrl || item.thumbnailUrl;
             const ratioClass = `ratio-${item.aspectRatio || "landscape"}`;
@@ -243,15 +280,15 @@ export function PhotoShowcase({ livePhotos, copy }) {
               <button
                 type="button"
                 key={`${activeCategory}-${item.id}`}
-                style={{ animationDelay: `${Math.min(idx, 8) * 55}ms` }}
+                style={{ animationDelay: `${Math.min(idx, 8) * 45}ms` }}
                 className={`photo-card ${ratioClass}${item.featured ? " featured" : ""}`}
                 onClick={() => setLightboxIdx(idx)}
               >
                 <div className="photo-frame">
-                  <img src={optimizeImageUrl(cover, 1200)} alt={item.title} loading="lazy" />
+                  <img src={optimizeImageUrl(cover, 900)} alt={item.title} loading="lazy" />
                   <div className="photo-overlay">
                     <span className="photo-expand">
-                      <Maximize2 size={14} />
+                      <Maximize2 size={12} />
                     </span>
                     <div className="photo-meta">
                       <span className="photo-cat">{item.category}</span>

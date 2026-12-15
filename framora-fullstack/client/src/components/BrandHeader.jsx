@@ -80,8 +80,8 @@ export function Header({ logoUrl = "", navCopy }) {
         />
         <Brand logoUrl={logoUrl} />
         <nav aria-label="Primary navigation">
-          <a href="/#photography">{nav.photography}</a>
           <a href="/#videography">{nav.videography}</a>
+          <a href="/#photography">{nav.photography}</a>
           <a href="/#contact">{nav.contact}</a>
         </nav>
         <div className="header-actions">
@@ -105,11 +105,11 @@ export function Header({ logoUrl = "", navCopy }) {
           <span className="eyebrow">
             <i /> NAVIGATION
           </span>
-          <a href="/#photography" onClick={() => setMenuOpen(false)}>
-            <span>01</span> {nav.photography}
-          </a>
           <a href="/#videography" onClick={() => setMenuOpen(false)}>
-            <span>02</span> {nav.videography}
+            <span>01</span> {nav.videography}
+          </a>
+          <a href="/#photography" onClick={() => setMenuOpen(false)}>
+            <span>02</span> {nav.photography}
           </a>
           <a href="/#contact" onClick={() => setMenuOpen(false)}>
             <span>03</span> {nav.contact}

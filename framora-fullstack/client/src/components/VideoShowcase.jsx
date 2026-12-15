@@ -1,5 +1,5 @@
-import React, { useEffect, useRef, useState } from "react";
-import { ArrowUpRight, Clock, Film, MapPin, Play, Sparkles, X } from "lucide-react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { ArrowUpRight, Clock, Film, MapPin, Maximize2, Pause, Play, Sparkles, Volume2, VolumeX, X } from "lucide-react";
 import {
   CURATED_VIDEOS,
   DEFAULT_CATEGORY_COVERS,
@@ -232,13 +232,224 @@ export function CategoryView({ index, projects, close, play, modalOpen }) {
   );
 }
 
+function parseDurationSeconds(dur) {
+  if (!dur || typeof dur !== "string") return 45;
+  const parts = dur.split(":").map((n) => parseInt(n, 10));
+  if (parts.length === 2 && !Number.isNaN(parts[0]) && !Number.isNaN(parts[1])) {
+    return Math.max(10, parts[0] * 60 + parts[1]);
+  }
+  return 45;
+}
+
+function formatSeconds(sec) {
+  const s = Math.max(0, Math.floor(sec));
+  const m = Math.floor(s / 60);
+  const r = s % 60;
+  return `${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
+}
+
+function PlayableVideoStage({
+  project,
+  isPlaying,
+  onTogglePlay,
+  onExpand,
+  isFeatured = false,
+}) {
+  const videoRef = useRef(null);
+  const [muted, setMuted] = useState(false);
+  const [previewElapsed, setPreviewElapsed] = useState(0);
+  const hasRealVideo = Boolean(project?.videoUrl);
+  const totalSec = parseDurationSeconds(project?.duration);
+
+  useEffect(() => {
+    setPreviewElapsed(0);
+  }, [project?.id]);
+
+  useEffect(() => {
+    if (!isPlaying || hasRealVideo) return;
+    const timer = window.setInterval(() => {
+      setPreviewElapsed((prev) => (prev + 1 >= totalSec ? 0 : prev + 1));
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [isPlaying, hasRealVideo, totalSec]);
+
+  useEffect(() => {
+    const el = videoRef.current;
+    if (!el || !hasRealVideo) return;
+    if (isPlaying) {
+      el.play().catch(() => {});
+    } else {
+      el.pause();
+    }
+  }, [isPlaying, hasRealVideo]);
+
+  if (!project) return null;
+
+  const poster = project.thumbnailUrl
+    ? optimizeImageUrl(project.thumbnailUrl, isFeatured ? 1600 : 1200)
+    : DEFAULT_CATEGORY_COVERS[project.category] || "/showcase/cinema-frame.jpg";
+  const progressPct = totalSec > 0 ? Math.min(100, (previewElapsed / totalSec) * 100) : 0;
+
+  return (
+    <div className={`vstage${isFeatured ? " vstage--featured" : ""}${isPlaying ? " is-playing" : ""}`}>
+      {hasRealVideo && isPlaying ? (
+        <video
+          ref={videoRef}
+          className="vstage-video"
+          src={project.videoUrl}
+          poster={poster}
+          controls
+          controlsList="nodownload noremoteplayback"
+          disablePictureInPicture
+          autoPlay
+          playsInline
+          muted={muted}
+          onContextMenu={(e) => e.preventDefault()}
+          onEnded={() => onTogglePlay(false)}
+        />
+      ) : (
+        <div
+          className="vstage-poster"
+          onClick={() => onTogglePlay(!isPlaying)}
+          role="button"
+          tabIndex={0}
+          aria-label={isPlaying ? `Pause ${project.title}` : `Play ${project.title}`}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              onTogglePlay(!isPlaying);
+            }
+          }}
+        >
+          <img
+            src={poster}
+            alt={project.title}
+            className={isPlaying ? "ken-burns-active" : ""}
+            loading={isFeatured ? "eager" : "lazy"}
+          />
+          <div className="vstage-scrim" />
+
+          <div className="vstage-top">
+            <span className="vstage-cat">
+              {project.category}
+            </span>
+            <div className="vstage-top-actions">
+              {project.duration && (
+                <span className="vstage-dur">
+                  <Clock size={11} /> {project.duration}
+                </span>
+              )}
+              <button
+                type="button"
+                className="vstage-expand-btn"
+                aria-label={`Open ${project.title} in theater modal`}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onExpand(project);
+                }}
+              >
+                <Maximize2 size={14} />
+              </button>
+            </div>
+          </div>
+
+          <div className="vstage-center">
+            <span className={`vstage-play-circle${isPlaying ? " playing" : ""}`}>
+              {isPlaying ? <Pause size={isFeatured ? 28 : 22} /> : <Play size={isFeatured ? 28 : 22} />}
+            </span>
+            <span className="vstage-play-label">
+              {isPlaying
+                ? hasRealVideo
+                  ? "PLAYING FILM"
+                  : "PLAYING STUDIO REEL PREVIEW"
+                : hasRealVideo
+                  ? "PLAY FILM"
+                  : "PLAY REEL PREVIEW"}
+            </span>
+          </div>
+
+          {!hasRealVideo && isPlaying && (
+            <div className="vstage-preview-bar" onClick={(e) => e.stopPropagation()}>
+              <div className="vstage-progress-track">
+                <div className="vstage-progress-fill" style={{ width: `${progressPct}%` }} />
+              </div>
+              <div className="vstage-preview-controls">
+                <button
+                  type="button"
+                  className="vstage-mini-btn"
+                  onClick={() => onTogglePlay(false)}
+                  aria-label="Pause preview"
+                >
+                  <Pause size={13} /> PAUSE
+                </button>
+                <span className="vstage-timecode">
+                  {formatSeconds(previewElapsed)} / {project.duration || "00:45"}
+                </span>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
+      {hasRealVideo && isPlaying && (
+        <div className="vstage-live-actions">
+          <button
+            type="button"
+            className="vstage-mini-btn"
+            onClick={() => setMuted((m) => !m)}
+            aria-label={muted ? "Unmute video" : "Mute video"}
+          >
+            {muted ? <VolumeX size={13} /> : <Volume2 size={13} />}
+          </button>
+          <button
+            type="button"
+            className="vstage-mini-btn"
+            onClick={() => onExpand(project)}
+            aria-label={`Open ${project.title} in theater modal`}
+          >
+            <Maximize2 size={13} /> THEATER
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
 export function VideoShowcase({ liveVideos, settings, onPlayVideo, selectedVideoOpen = false, copy }) {
+  const [activeCategory, setActiveCategory] = useState("ALL");
   const [cur, setCur] = useState(0);
+  const [playingId, setPlayingId] = useState(null);
+  const [featuredId, setFeaturedId] = useState(null);
   const [view, setView] = useState(null);
   const workScrollY = useRef(0);
 
   const usingPreview = liveVideos.length === 0;
   const sourceVideos = usingPreview ? CURATED_VIDEOS : liveVideos;
+
+  const categoriesWithCounts = useMemo(() => {
+    const counts = new Map();
+    sourceVideos.forEach((p) => {
+      counts.set(p.category, (counts.get(p.category) || 0) + 1);
+    });
+    return VIDEO_CATEGORIES.map((cat, idx) => ({
+      name: cat,
+      idx,
+      count: counts.get(cat) || 0,
+    })).filter((c) => c.count > 0 || !usingPreview);
+  }, [sourceVideos, usingPreview]);
+
+  const filteredVideos = useMemo(() => {
+    if (activeCategory === "ALL") return sourceVideos;
+    return sourceVideos.filter((v) => v.category === activeCategory);
+  }, [sourceVideos, activeCategory]);
+
+  const featuredVideo = useMemo(() => {
+    if (featuredId) {
+      const found = filteredVideos.find((v) => v.id === featuredId);
+      if (found) return found;
+    }
+    return filteredVideos.find((v) => v.featured) || filteredVideos[0] || null;
+  }, [filteredVideos, featuredId]);
 
   useEffect(() => {
     if (view === null) return;
@@ -252,10 +463,11 @@ export function VideoShowcase({ liveVideos, settings, onPlayVideo, selectedVideo
 
   const inCat = (i) => sourceVideos.filter((p) => p.category === VIDEO_CATEGORIES[i]);
 
-  function open(i) {
-    workScrollY.current = window.scrollY;
-    setCur(i);
-    setView(i);
+  function selectCategory(catName, idx = 0) {
+    setActiveCategory(catName);
+    setCur(idx);
+    setPlayingId(null);
+    setFeaturedId(null);
   }
 
   function closeCategory() {
@@ -279,7 +491,7 @@ export function VideoShowcase({ liveVideos, settings, onPlayVideo, selectedVideo
           <div className="cine-head">
             <div>
               <span className="eyebrow">
-                <i /> {copy?.eyebrow || "02 / VIDEOGRAPHY & FILMS"}
+                <i /> {copy?.eyebrow || "01 / VIDEOGRAPHY & FILMS"}
               </span>
               <h2>
                 {copy?.headingPrefix || "MOTION THAT"}
@@ -290,9 +502,11 @@ export function VideoShowcase({ liveVideos, settings, onPlayVideo, selectedVideo
             <div className="cine-side">
               <div className="cine-now">
                 <span>
-                  CATEGORY {pad(cur + 1)} / {pad(VIDEO_CATEGORIES.length)}
+                  {activeCategory === "ALL"
+                    ? `SHOWING ${pad(filteredVideos.length)} FILMS`
+                    : `CATEGORY ${pad(cur + 1)} / ${pad(VIDEO_CATEGORIES.length)}`}
                 </span>
-                <b>{VIDEO_CATEGORIES[cur]}</b>
+                <b>{activeCategory === "ALL" ? "ALL CINEMA & REELS" : activeCategory}</b>
               </div>
               {usingPreview && (
                 <span className="preview-badge">
@@ -302,7 +516,7 @@ export function VideoShowcase({ liveVideos, settings, onPlayVideo, selectedVideo
               {settings.showreelUrl && (
                 <button
                   type="button"
-                  className="round-link"
+                  className="round-link primary"
                   onClick={() =>
                     onPlayVideo({
                       id: "studio-showreel",
@@ -320,20 +534,117 @@ export function VideoShowcase({ liveVideos, settings, onPlayVideo, selectedVideo
             </div>
           </div>
 
-          <div className="cgrid">
-            {VIDEO_CATEGORIES.map((c, i) => (
-              <CategoryCard
-                key={c}
-                i={i}
-                name={c}
-                count={inCat(i).length}
-                active={cur === i}
-                thumbnail={settings.categoryThumbnails?.[c] || DEFAULT_CATEGORY_COVERS[c]}
-                onHover={setCur}
-                onOpen={() => open(i)}
-              />
+          <div className="video-filters" role="tablist" aria-label="Videography categories">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeCategory === "ALL"}
+              className={`filter-pill${activeCategory === "ALL" ? " active" : ""}`}
+              onClick={() => selectCategory("ALL", 0)}
+            >
+              ALL FILMS <span>{pad(sourceVideos.length)}</span>
+            </button>
+            {categoriesWithCounts.map((cat) => (
+              <button
+                type="button"
+                role="tab"
+                key={cat.name}
+                aria-selected={activeCategory === cat.name}
+                className={`filter-pill${activeCategory === cat.name ? " active" : ""}`}
+                onClick={() => selectCategory(cat.name, cat.idx)}
+              >
+                {cat.name} <span>{pad(cat.count)}</span>
+              </button>
             ))}
           </div>
+
+          {featuredVideo && (
+            <div className="video-featured-wrap">
+              <PlayableVideoStage
+                project={featuredVideo}
+                isFeatured
+                isPlaying={playingId === `featured-${featuredVideo.id}`}
+                onTogglePlay={(next) =>
+                  setPlayingId(next ? `featured-${featuredVideo.id}` : null)
+                }
+                onExpand={onPlayVideo}
+              />
+              <div className="video-featured-meta">
+                <div>
+                  <span className="eyebrow">
+                    <i /> FEATURED FILM · {featuredVideo.category}
+                  </span>
+                  <h3>{featuredVideo.title}</h3>
+                  {featuredVideo.description && <p>{featuredVideo.description}</p>}
+                </div>
+                <div className="video-featured-specs">
+                  {featuredVideo.location && (
+                    <span className="spec-pill">
+                      <MapPin size={13} /> {featuredVideo.location}
+                    </span>
+                  )}
+                  {featuredVideo.gearOrFormat && (
+                    <span className="spec-pill">
+                      <Film size={13} /> {featuredVideo.gearOrFormat}
+                    </span>
+                  )}
+                  {featuredVideo.duration && (
+                    <span className="spec-pill">
+                      <Clock size={13} /> {featuredVideo.duration}
+                    </span>
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {filteredVideos.length > 0 ? (
+            <div className="vgrid">
+              {filteredVideos.map((video) => {
+                const isCardPlaying = playingId === `card-${video.id}`;
+                return (
+                  <article className="vcard" key={video.id}>
+                    <PlayableVideoStage
+                      project={video}
+                      isPlaying={isCardPlaying}
+                      onTogglePlay={(next) =>
+                        setPlayingId(next ? `card-${video.id}` : null)
+                      }
+                      onExpand={onPlayVideo}
+                    />
+                    <div className="vcard-body">
+                      <div className="vcard-head">
+                        <h4>{video.title}</h4>
+                        <button
+                          type="button"
+                          className="vcard-action"
+                          onClick={() => {
+                            setFeaturedId(video.id);
+                            setPlayingId(`featured-${video.id}`);
+                            document.getElementById("videography")?.scrollIntoView({ behavior: "smooth" });
+                          }}
+                        >
+                          {isCardPlaying ? "PLAYING" : "FEATURE & PLAY"} <ArrowUpRight size={13} />
+                        </button>
+                      </div>
+                      {video.description && <p className="vcard-desc">{video.description}</p>}
+                      <div className="vcard-specs">
+                        {video.location && <span>{video.location}</span>}
+                        {video.gearOrFormat && <span>{video.gearOrFormat}</span>}
+                      </div>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="empty-panel">
+              <span>NO FILMS IN THIS CATEGORY YET.</span>
+              <a href="#contact" className="round-link">
+                BOOK THIS FILM <ArrowUpRight size={15} />
+              </a>
+            </div>
+          )}
         </div>
       </section>
 

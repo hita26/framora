@@ -3,7 +3,7 @@ import { ArrowUpRight, Camera, ChevronLeft, ChevronRight, Film, Pause, Play } fr
 import { DEFAULT_HERO_SLIDES } from "../data/siteContent";
 import { useHeroParallax } from "./StudioMotion";
 
-const SLIDE_DURATION_MS = 6500;
+const SLIDE_DURATION_MS = 1000;
 
 function resolveSlides(settings) {
   const customSlides = Array.isArray(settings?.heroSlides)
@@ -195,12 +195,12 @@ export function HeroSlider({ settings, heroCopy }) {
           <span className="eyebrow">
             <i /> {heroCopy.eyebrow}
           </span>
-          <span className="discipline-pill">
+          <a href="#photography" className="discipline-pill">
             <Camera size={12} /> {heroCopy.badgeLeft}
-          </span>
-          <span className="discipline-pill">
+          </a>
+          <a href="#videography" className="discipline-pill">
             <Film size={12} /> {heroCopy.badgeRight}
-          </span>
+          </a>
           {currentSlide?.tag && (
             <span className="hero-slide-tag" key={`tag-${activeIndex}`}>
               {currentSlide.tag}

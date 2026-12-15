@@ -112,7 +112,7 @@ export const DEFAULT_SITE_CONTENT = {
     ],
   },
   photography: {
-    eyebrow: "01 / PHOTOGRAPHY & STILLS",
+    eyebrow: "02 / PHOTOGRAPHY & STILLS",
     headingPrefix: "CAPTURED IN",
     headingAccent: "STILLNESS.",
     description:
@@ -132,7 +132,7 @@ export const DEFAULT_SITE_CONTENT = {
     { value: "14+", label: "CITIES ACROSS INDIA & BEYOND" },
   ],
   videography: {
-    eyebrow: "02 / VIDEOGRAPHY & FILMS",
+    eyebrow: "01 / VIDEOGRAPHY & FILMS",
     headingPrefix: "MOTION THAT",
     headingAccent: "MOVES YOU.",
   },

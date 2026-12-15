@@ -252,8 +252,6 @@ function Home() {
 
         <StudioMarquee items={content.marqueeItems} />
 
-        <PhotoShowcase livePhotos={livePhotos} copy={content.photography} />
-
         <VideoShowcase
           liveVideos={liveVideos}
           settings={settings}
@@ -261,6 +259,8 @@ function Home() {
           selectedVideoOpen={Boolean(selectedVideo)}
           copy={content.videography}
         />
+
+        <PhotoShowcase livePhotos={livePhotos} copy={content.photography} />
 
         <section className="statement">
           <span className="eyebrow">
