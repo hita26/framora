@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, Clock, Film, MapPin, Maximize2, Pause, Play, Sparkles, Volume2, VolumeX, X } from "lucide-react";
 import {
   CURATED_VIDEOS,
@@ -169,6 +169,7 @@ function CategoryCard({ i, name, count, active, onOpen, onHover, thumbnail }) {
 
 export function CategoryView({ index, projects, close, play, modalOpen }) {
   const [open, setOpen] = useState(false);
+  const [playingId, setPlayingId] = useState(null);
   const backBtnRef = useRef(null);
 
   useEffect(() => {
@@ -194,39 +195,50 @@ export function CategoryView({ index, projects, close, play, modalOpen }) {
     <div className={`catview${open ? " open" : ""}`} role="dialog" aria-modal="true" aria-label={VIDEO_CATEGORIES[index]}>
       <div className="cv-bar">
         <button ref={backBtnRef} type="button" className="cv-back" onClick={close}>
-          ← BACK TO VIDEOGRAPHY
+          ← BACK TO FOLDERS
         </button>
       </div>
       <div className="cv-head">
         <span className="eyebrow">
-          CATEGORY {pad(index + 1)} / {pad(VIDEO_CATEGORIES.length)} · {projects.length} FILM{projects.length === 1 ? "" : "S"}
+          FOLDER {pad(index + 1)} / {pad(VIDEO_CATEGORIES.length)} · {projects.length} FILM{projects.length === 1 ? "" : "S"}
         </span>
         <h2>{VIDEO_CATEGORIES[index]}</h2>
       </div>
       {projects.length ? (
-        <div className="pgrid">
-          {projects.map((p, k) => (
-            <button
-              type="button"
-              className="pj"
-              key={p.id}
-              style={{ animationDelay: `${k * 70 + 200}ms` }}
-              onClick={() => play(p)}
-            >
-              <div
-                className="pt"
-                style={{ background: `linear-gradient(${120 + k * 25}deg,${VIDEO_HUE[index]},#0e0d0b)` }}
-              >
-                {p.thumbnailUrl ? <img src={p.thumbnailUrl} alt={p.title} /> : <i />}
-                <span style={{ position: "relative" }}>{p.thumbnailUrl ? "" : "FRAMORA"}</span>
-              </div>
-              <h4>{p.title}</h4>
-              <p>{p.location || p.category}</p>
-            </button>
-          ))}
+        <div className="vgrid">
+          {projects.map((video) => {
+            const isCardPlaying = playingId === video.id;
+            return (
+              <article className="vcard" key={video.id}>
+                <PlayableVideoStage
+                  project={video}
+                  isPlaying={isCardPlaying}
+                  onTogglePlay={(next) => setPlayingId(next ? video.id : null)}
+                  onExpand={play}
+                />
+                <div className="vcard-body">
+                  <div className="vcard-head">
+                    <h4>{video.title}</h4>
+                    <button
+                      type="button"
+                      className="vcard-action"
+                      onClick={() => play(video)}
+                    >
+                      THEATER VIEW <ArrowUpRight size={13} />
+                    </button>
+                  </div>
+                  {video.description && <p className="vcard-desc">{video.description}</p>}
+                  <div className="vcard-specs">
+                    {video.location && <span>{video.location}</span>}
+                    {video.gearOrFormat && <span>{video.gearOrFormat}</span>}
+                  </div>
+                </div>
+              </article>
+            );
+          })}
         </div>
       ) : (
-        <div className="cv-empty">NO FILMS PUBLISHED IN THIS CATEGORY YET — CHECK BACK SOON OR BOOK A CUSTOM SHOOT.</div>
+        <div className="cv-empty">NO FILMS PUBLISHED IN THIS FOLDER YET — CHECK BACK SOON OR BOOK A CUSTOM SHOOT.</div>
       )}
     </div>
   );
@@ -416,40 +428,12 @@ function PlayableVideoStage({
 }
 
 export function VideoShowcase({ liveVideos, settings, onPlayVideo, selectedVideoOpen = false, copy }) {
-  const [activeCategory, setActiveCategory] = useState("ALL");
   const [cur, setCur] = useState(0);
-  const [playingId, setPlayingId] = useState(null);
-  const [featuredId, setFeaturedId] = useState(null);
   const [view, setView] = useState(null);
   const workScrollY = useRef(0);
 
   const usingPreview = liveVideos.length === 0;
   const sourceVideos = usingPreview ? CURATED_VIDEOS : liveVideos;
-
-  const categoriesWithCounts = useMemo(() => {
-    const counts = new Map();
-    sourceVideos.forEach((p) => {
-      counts.set(p.category, (counts.get(p.category) || 0) + 1);
-    });
-    return VIDEO_CATEGORIES.map((cat, idx) => ({
-      name: cat,
-      idx,
-      count: counts.get(cat) || 0,
-    })).filter((c) => c.count > 0 || !usingPreview);
-  }, [sourceVideos, usingPreview]);
-
-  const filteredVideos = useMemo(() => {
-    if (activeCategory === "ALL") return sourceVideos;
-    return sourceVideos.filter((v) => v.category === activeCategory);
-  }, [sourceVideos, activeCategory]);
-
-  const featuredVideo = useMemo(() => {
-    if (featuredId) {
-      const found = filteredVideos.find((v) => v.id === featuredId);
-      if (found) return found;
-    }
-    return filteredVideos.find((v) => v.featured) || filteredVideos[0] || null;
-  }, [filteredVideos, featuredId]);
 
   useEffect(() => {
     if (view === null) return;
@@ -463,11 +447,10 @@ export function VideoShowcase({ liveVideos, settings, onPlayVideo, selectedVideo
 
   const inCat = (i) => sourceVideos.filter((p) => p.category === VIDEO_CATEGORIES[i]);
 
-  function selectCategory(catName, idx = 0) {
-    setActiveCategory(catName);
-    setCur(idx);
-    setPlayingId(null);
-    setFeaturedId(null);
+  function openFolder(i) {
+    workScrollY.current = window.scrollY;
+    setCur(i);
+    setView(i);
   }
 
   function closeCategory() {
@@ -502,15 +485,13 @@ export function VideoShowcase({ liveVideos, settings, onPlayVideo, selectedVideo
             <div className="cine-side">
               <div className="cine-now">
                 <span>
-                  {activeCategory === "ALL"
-                    ? `SHOWING ${pad(filteredVideos.length)} FILMS`
-                    : `CATEGORY ${pad(cur + 1)} / ${pad(VIDEO_CATEGORIES.length)}`}
+                  FOLDER {pad(cur + 1)} / {pad(VIDEO_CATEGORIES.length)}
                 </span>
-                <b>{activeCategory === "ALL" ? "ALL CINEMA & REELS" : activeCategory}</b>
+                <b>{VIDEO_CATEGORIES[cur]}</b>
               </div>
               {usingPreview && (
                 <span className="preview-badge">
-                  <Sparkles size={12} /> CURATED MOTION PREVIEW · UPLOAD MP4 IN ADMIN
+                  <Sparkles size={12} /> CLICK ANY FOLDER TO EXPLORE FILMS
                 </span>
               )}
               {settings.showreelUrl && (
@@ -534,117 +515,20 @@ export function VideoShowcase({ liveVideos, settings, onPlayVideo, selectedVideo
             </div>
           </div>
 
-          <div className="video-filters" role="tablist" aria-label="Videography categories">
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeCategory === "ALL"}
-              className={`filter-pill${activeCategory === "ALL" ? " active" : ""}`}
-              onClick={() => selectCategory("ALL", 0)}
-            >
-              ALL FILMS <span>{pad(sourceVideos.length)}</span>
-            </button>
-            {categoriesWithCounts.map((cat) => (
-              <button
-                type="button"
-                role="tab"
-                key={cat.name}
-                aria-selected={activeCategory === cat.name}
-                className={`filter-pill${activeCategory === cat.name ? " active" : ""}`}
-                onClick={() => selectCategory(cat.name, cat.idx)}
-              >
-                {cat.name} <span>{pad(cat.count)}</span>
-              </button>
+          <div className="cgrid">
+            {VIDEO_CATEGORIES.map((c, i) => (
+              <CategoryCard
+                key={c}
+                i={i}
+                name={c}
+                count={inCat(i).length}
+                active={cur === i}
+                thumbnail={settings.categoryThumbnails?.[c] || DEFAULT_CATEGORY_COVERS[c]}
+                onHover={setCur}
+                onOpen={() => openFolder(i)}
+              />
             ))}
           </div>
-
-          {featuredVideo && (
-            <div className="video-featured-wrap">
-              <PlayableVideoStage
-                project={featuredVideo}
-                isFeatured
-                isPlaying={playingId === `featured-${featuredVideo.id}`}
-                onTogglePlay={(next) =>
-                  setPlayingId(next ? `featured-${featuredVideo.id}` : null)
-                }
-                onExpand={onPlayVideo}
-              />
-              <div className="video-featured-meta">
-                <div>
-                  <span className="eyebrow">
-                    <i /> FEATURED FILM · {featuredVideo.category}
-                  </span>
-                  <h3>{featuredVideo.title}</h3>
-                  {featuredVideo.description && <p>{featuredVideo.description}</p>}
-                </div>
-                <div className="video-featured-specs">
-                  {featuredVideo.location && (
-                    <span className="spec-pill">
-                      <MapPin size={13} /> {featuredVideo.location}
-                    </span>
-                  )}
-                  {featuredVideo.gearOrFormat && (
-                    <span className="spec-pill">
-                      <Film size={13} /> {featuredVideo.gearOrFormat}
-                    </span>
-                  )}
-                  {featuredVideo.duration && (
-                    <span className="spec-pill">
-                      <Clock size={13} /> {featuredVideo.duration}
-                    </span>
-                  )}
-                </div>
-              </div>
-            </div>
-          )}
-
-          {filteredVideos.length > 0 ? (
-            <div className="vgrid">
-              {filteredVideos.map((video) => {
-                const isCardPlaying = playingId === `card-${video.id}`;
-                return (
-                  <article className="vcard" key={video.id}>
-                    <PlayableVideoStage
-                      project={video}
-                      isPlaying={isCardPlaying}
-                      onTogglePlay={(next) =>
-                        setPlayingId(next ? `card-${video.id}` : null)
-                      }
-                      onExpand={onPlayVideo}
-                    />
-                    <div className="vcard-body">
-                      <div className="vcard-head">
-                        <h4>{video.title}</h4>
-                        <button
-                          type="button"
-                          className="vcard-action"
-                          onClick={() => {
-                            setFeaturedId(video.id);
-                            setPlayingId(`featured-${video.id}`);
-                            document.getElementById("videography")?.scrollIntoView({ behavior: "smooth" });
-                          }}
-                        >
-                          {isCardPlaying ? "PLAYING" : "FEATURE & PLAY"} <ArrowUpRight size={13} />
-                        </button>
-                      </div>
-                      {video.description && <p className="vcard-desc">{video.description}</p>}
-                      <div className="vcard-specs">
-                        {video.location && <span>{video.location}</span>}
-                        {video.gearOrFormat && <span>{video.gearOrFormat}</span>}
-                      </div>
-                    </div>
-                  </article>
-                );
-              })}
-            </div>
-          ) : (
-            <div className="empty-panel">
-              <span>NO FILMS IN THIS CATEGORY YET.</span>
-              <a href="#contact" className="round-link">
-                BOOK THIS FILM <ArrowUpRight size={15} />
-              </a>
-            </div>
-          )}
         </div>
       </section>
 
