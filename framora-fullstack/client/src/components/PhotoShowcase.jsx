@@ -160,102 +160,117 @@ function PhotoLightbox({ items, activeIndex, onClose, onNavigate }) {
   );
 }
 
-const PHOTO_FOLDER_HUES = ["#6b4f2a", "#7a3f58", "#5a4a2c", "#2f5a5a", "#7a6528", "#3f4a7a"];
-const PHOTO_FOLDER_ICOS = ["❦", "◈", "◉", "✦", "▣", "▤"];
-const DEFAULT_PHOTO_FOLDER_COVERS = {
-  "Wedding & Pre-Wedding Stills": "/showcase/wedding-stills.jpg",
-  "Portraits & Editorial": "/showcase/portrait-editorial.jpg",
-  "Automotive & Luxury Stills": "/showcase/automotive-stills.jpg",
-  "Events & Celebrations": "/showcase/cinema-frame.jpg",
-  "Brand & Product Stills": "/showcase/product-editorial.jpg",
-  "Architecture & Travel": "/showcase/architecture-hero.jpg",
-};
+export function PhotoShowcase({ livePhotos, copy }) {
+  const [activeCategory, setActiveCategory] = useState("ALL");
+  const [lightboxIdx, setLightboxIdx] = useState(null);
+  const trackRef = useRef(null);
 
-function PhotoFolderCard({ i, name, count, active, onOpen, onHover, thumbnail }) {
-  const ref = useRef(null);
+  const usingPreview = livePhotos.length === 0;
+  const sourcePhotos = usingPreview ? CURATED_PHOTOS : livePhotos;
+
+  const categoriesWithCounts = useMemo(() => {
+    const counts = new Map();
+    sourcePhotos.forEach((p) => {
+      counts.set(p.category, (counts.get(p.category) || 0) + 1);
+    });
+    return PHOTO_CATEGORIES.map((cat) => ({
+      name: cat,
+      count: counts.get(cat) || 0,
+    })).filter((c) => c.count > 0 || !usingPreview);
+  }, [sourcePhotos, usingPreview]);
+
+  const filtered = useMemo(() => {
+    if (activeCategory === "ALL") return sourcePhotos;
+    return sourcePhotos.filter((p) => p.category === activeCategory);
+  }, [sourcePhotos, activeCategory]);
+
   useEffect(() => {
-    const el = ref.current;
-    const io = new IntersectionObserver(
-      ([en]) => {
-        if (en.isIntersecting) {
-          setTimeout(() => el.classList.add("show"), (i % 3) * 100 + Math.floor(i / 3) * 80);
-          io.disconnect();
-        }
-      },
-      { threshold: 0.12 }
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, [i]);
+    if (trackRef.current) {
+      trackRef.current.scrollTo({ left: 0, behavior: "smooth" });
+    }
+  }, [activeCategory]);
 
-  function move(e) {
-    const r = ref.current.getBoundingClientRect();
-    ref.current.style.setProperty("--mx", `${e.clientX - r.left}px`);
-    ref.current.style.setProperty("--my", `${e.clientY - r.top}px`);
-    if (onHover) onHover(i);
+  function scrollTrack(dir) {
+    const el = trackRef.current;
+    if (!el) return;
+    const step = Math.max(240, Math.round(el.clientWidth * 0.65));
+    el.scrollBy({ left: dir * step, behavior: "smooth" });
   }
 
   return (
-    <button
-      type="button"
-      ref={ref}
-      className={`cc${active ? " active" : ""}`}
-      style={{ "--c": PHOTO_FOLDER_HUES[i % PHOTO_FOLDER_HUES.length] }}
-      onMouseMove={move}
-      onFocus={() => onHover && onHover(i)}
-      onClick={onOpen}
-    >
-      {thumbnail && <img className="cc-image" src={optimizeImageUrl(thumbnail, 900)} alt="" aria-hidden="true" loading="lazy" />}
-      <span className="n">{pad(i + 1)}</span>
-      <span className="ic">{PHOTO_FOLDER_ICOS[i % PHOTO_FOLDER_ICOS.length]}</span>
-      <h3>{name}</h3>
-      <div className="row">
-        <span>{count ? `${pad(count)} STILL${count > 1 ? "S" : ""}` : "STILLS & SERIES"}</span>
-        <span className="go">↗</span>
+    <section className="photo-section photo-section--compact section-wrap" id="photography">
+      <div className="section-head reveal">
+        <div>
+          <span className="eyebrow">
+            <i /> {copy?.eyebrow || "02 / PHOTOGRAPHY & STILLS"}
+          </span>
+          <h2>
+            {copy?.headingPrefix || "CAPTURED IN"} <em>{copy?.headingAccent || "STILLNESS."}</em>
+          </h2>
+        </div>
+        <div className="section-head-note">
+          <p>
+            {copy?.description ||
+              "Editorial weddings, sculpted portraits, luxury deliveries, and brand still-life — framed with natural light and film-grade color."}
+          </p>
+          {usingPreview && (
+            <span className="preview-badge">
+              <Sparkles size={11} /> CURATED STUDIO PREVIEW · UPLOAD YOUR OWN IN ADMIN
+            </span>
+          )}
+        </div>
       </div>
-    </button>
-  );
-}
 
-function PhotoFolderView({ index, photos, close, onSelectPhoto, lightboxOpen }) {
-  const [open, setOpen] = useState(false);
-  const backBtnRef = useRef(null);
+      <div className="photo-toolbar">
+        <div className="photo-filters" role="tablist" aria-label="Photography categories">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeCategory === "ALL"}
+            className={`filter-pill${activeCategory === "ALL" ? " active" : ""}`}
+            onClick={() => setActiveCategory("ALL")}
+          >
+            ALL STILLS <span>{pad(sourcePhotos.length)}</span>
+          </button>
+          {categoriesWithCounts.map((cat) => (
+            <button
+              type="button"
+              role="tab"
+              key={cat.name}
+              aria-selected={activeCategory === cat.name}
+              className={`filter-pill${activeCategory === cat.name ? " active" : ""}`}
+              onClick={() => setActiveCategory(cat.name)}
+            >
+              {cat.name} <span>{pad(cat.count)}</span>
+            </button>
+          ))}
+        </div>
 
-  useEffect(() => {
-    const prevFocus = document.activeElement;
-    requestAnimationFrame(() => requestAnimationFrame(() => setOpen(true)));
-    backBtnRef.current?.focus();
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = "";
-      if (prevFocus instanceof HTMLElement) prevFocus.focus();
-    };
-  }, []);
-
-  useEffect(() => {
-    const key = (e) => {
-      if (e.key === "Escape" && !lightboxOpen) close();
-    };
-    window.addEventListener("keydown", key);
-    return () => window.removeEventListener("keydown", key);
-  }, [lightboxOpen, close]);
-
-  return (
-    <div className={`catview${open ? " open" : ""}`} role="dialog" aria-modal="true" aria-label={PHOTO_CATEGORIES[index]}>
-      <div className="cv-bar">
-        <button ref={backBtnRef} type="button" className="cv-back" onClick={close}>
-          ← BACK TO FOLDERS
-        </button>
+        {filtered.length > 0 && (
+          <div className="photo-scroll-controls" aria-label="Scroll photography strip">
+            <button
+              type="button"
+              className="photo-scroll-btn"
+              onClick={() => scrollTrack(-1)}
+              aria-label="Scroll photos left"
+            >
+              <ChevronLeft size={16} />
+            </button>
+            <button
+              type="button"
+              className="photo-scroll-btn"
+              onClick={() => scrollTrack(1)}
+              aria-label="Scroll photos right"
+            >
+              <ChevronRight size={16} />
+            </button>
+          </div>
+        )}
       </div>
-      <div className="cv-head">
-        <span className="eyebrow">
-          FOLDER {pad(index + 1)} / {pad(PHOTO_CATEGORIES.length)} · {photos.length} STILL{photos.length === 1 ? "" : "S"}
-        </span>
-        <h2>{PHOTO_CATEGORIES[index]}</h2>
-      </div>
-      {photos.length ? (
-        <div className="photo-masonry">
-          {photos.map((item, idx) => {
+
+      {filtered.length ? (
+        <div className="photo-scroll-track" ref={trackRef} role="region" aria-label="Photography gallery strip">
+          {filtered.map((item, idx) => {
             const cover = item.imageUrl || item.thumbnailUrl;
             const ratioClass = `ratio-${item.aspectRatio || "landscape"}`;
             const frameCount = Array.isArray(item.galleryUrls) && item.galleryUrls.length > 1
@@ -264,16 +279,16 @@ function PhotoFolderView({ index, photos, close, onSelectPhoto, lightboxOpen }) 
             return (
               <button
                 type="button"
-                key={item.id}
-                style={{ animationDelay: `${Math.min(idx, 8) * 55}ms` }}
+                key={`${activeCategory}-${item.id}`}
+                style={{ animationDelay: `${Math.min(idx, 8) * 45}ms` }}
                 className={`photo-card ${ratioClass}${item.featured ? " featured" : ""}`}
-                onClick={() => onSelectPhoto(idx)}
+                onClick={() => setLightboxIdx(idx)}
               >
                 <div className="photo-frame">
-                  <img src={optimizeImageUrl(cover, 1200)} alt={item.title} loading="lazy" />
+                  <img src={optimizeImageUrl(cover, 900)} alt={item.title} loading="lazy" />
                   <div className="photo-overlay">
                     <span className="photo-expand">
-                      <Maximize2 size={14} />
+                      <Maximize2 size={12} />
                     </span>
                     <div className="photo-meta">
                       <span className="photo-cat">{item.category}</span>
@@ -290,106 +305,20 @@ function PhotoFolderView({ index, photos, close, onSelectPhoto, lightboxOpen }) 
           })}
         </div>
       ) : (
-        <div className="cv-empty">NO PHOTOGRAPHS PUBLISHED IN THIS FOLDER YET — CHECK BACK SOON OR BOOK A SHOOT.</div>
-      )}
-    </div>
-  );
-}
-
-export function PhotoShowcase({ livePhotos, copy }) {
-  const [cur, setCur] = useState(0);
-  const [view, setView] = useState(null);
-  const [lightboxIdx, setLightboxIdx] = useState(null);
-  const scrollYRef = useRef(0);
-
-  const usingPreview = livePhotos.length === 0;
-  const sourcePhotos = usingPreview ? CURATED_PHOTOS : livePhotos;
-
-  const inFolder = (i) => sourcePhotos.filter((p) => p.category === PHOTO_CATEGORIES[i]);
-  const activeFolderPhotos = view !== null ? inFolder(view) : [];
-
-  function openFolder(i) {
-    scrollYRef.current = window.scrollY;
-    setCur(i);
-    setView(i);
-    setLightboxIdx(null);
-  }
-
-  function closeFolder() {
-    setView(null);
-    setLightboxIdx(null);
-    requestAnimationFrame(() =>
-      requestAnimationFrame(() => {
-        document.body.style.overflow = "";
-        window.scrollTo({ top: scrollYRef.current, behavior: "instant" });
-      })
-    );
-  }
-
-  return (
-    <>
-      <section className="photo-section section-wrap" id="photography">
-        <div className="section-head reveal">
-          <div>
-            <span className="eyebrow">
-              <i /> {copy?.eyebrow || "02 / PHOTOGRAPHY & STILLS"}
-            </span>
-            <h2>
-              {copy?.headingPrefix || "CAPTURED IN"} <em>{copy?.headingAccent || "STILLNESS."}</em>
-            </h2>
-          </div>
-          <div className="section-head-note">
-            <p>
-              {copy?.description ||
-                "Editorial weddings, sculpted portraits, luxury deliveries, and brand still-life — click any folder to view inside."}
-            </p>
-            {usingPreview && (
-              <span className="preview-badge">
-                <Sparkles size={11} /> CLICK ANY FOLDER TO EXPLORE STILLS
-              </span>
-            )}
-          </div>
+        <div className="empty-panel">
+          <span>NO PHOTOGRAPHS IN THIS CATEGORY YET.</span>
+          <a href="#contact" className="round-link">
+            BOOK THIS SHOOT <ArrowUpRight size={15} />
+          </a>
         </div>
-
-        <div className="cgrid">
-          {PHOTO_CATEGORIES.map((cat, i) => {
-            const folderItems = inFolder(i);
-            const cover =
-              folderItems[0]?.imageUrl ||
-              folderItems[0]?.thumbnailUrl ||
-              DEFAULT_PHOTO_FOLDER_COVERS[cat];
-            return (
-              <PhotoFolderCard
-                key={cat}
-                i={i}
-                name={cat}
-                count={folderItems.length}
-                active={cur === i}
-                thumbnail={cover}
-                onHover={setCur}
-                onOpen={() => openFolder(i)}
-              />
-            );
-          })}
-        </div>
-      </section>
-
-      {view !== null && (
-        <PhotoFolderView
-          index={view}
-          photos={activeFolderPhotos}
-          close={closeFolder}
-          onSelectPhoto={setLightboxIdx}
-          lightboxOpen={lightboxIdx !== null}
-        />
       )}
 
       <PhotoLightbox
-        items={activeFolderPhotos}
+        items={filtered}
         activeIndex={lightboxIdx}
         onClose={() => setLightboxIdx(null)}
         onNavigate={setLightboxIdx}
       />
-    </>
+    </section>
   );
 }
