@@ -596,9 +596,9 @@ footer,
   border: 1px solid #ffffff1a;
   overflow: hidden;
   cursor: pointer;
-  opacity: 0;
-  transform: translateY(18px);
-  transition: opacity .7s ease, transform .6s cubic-bezier(.2, .7, .2, 1), border-color .4s, box-shadow .5s;
+  opacity: 1;
+  transform: none;
+  transition: opacity .5s ease, transform .5s cubic-bezier(.2, .7, .2, 1), border-color .4s, box-shadow .5s;
 }
 
 .cc.show {
@@ -606,10 +606,11 @@ footer,
   transform: none;
 }
 
+.cc:hover,
 .cc.show:hover {
-  transform: translateY(-8px) scale(1.015);
+  transform: translateY(-6px) scale(1.012);
   border-color: var(--gold);
-  box-shadow: 0 30px 60px -20px #000, 0 0 50px -12px var(--c);
+  box-shadow: 0 26px 50px -20px #000, 0 0 42px -12px var(--c);
 }
 
 .cc > * {
@@ -643,7 +644,7 @@ footer,
 }
 
 .cc:hover::before {
-  opacity: .95;
+  opacity: .48;
 }
 
 .cc::after {
@@ -947,6 +948,10 @@ footer a:hover {
 }
 
 .cv-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  line-height: 1;
   background: #090909cc;
   border: 1px solid #ffffff30;
   color: var(--gold);
@@ -957,6 +962,7 @@ footer a:hover {
   min-height: 42px;
   cursor: pointer;
   transition: .3s;
+  white-space: nowrap;
 }
 
 .cv-back:hover {
@@ -5681,6 +5687,12 @@ footer a:hover {
 .videography-page-main {
   padding-top: clamp(92px, 11vw, 126px);
   min-height: 100svh;
+}
+
+.videography-page-main .cine {
+  min-height: auto;
+  padding-top: clamp(32px, 4.5vw, 56px);
+  padding-bottom: clamp(64px, 8vw, 110px);
 }
 
 .videography-page-bar {

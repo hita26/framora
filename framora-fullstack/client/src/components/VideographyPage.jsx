@@ -46,8 +46,8 @@ export function VideographyPage() {
       <main className="videography-page-main">
         <div className="videography-page-bar section-wrap">
           <Link to="/" className="cv-back">
-            <ArrowLeft size={14} style={{ verticalAlign: "middle", marginRight: 6 }} />
-            BACK TO HOME
+            <ArrowLeft size={14} />
+            <span>BACK TO HOME</span>
           </Link>
         </div>
 
