@@ -5628,4 +5628,78 @@ footer a:hover {
   }
 }
 
+/* Homepage Cinema & Motion Spotlight + Dedicated /videography Page */
+.motion-spotlight {
+  padding-top: clamp(56px, 8vw, 96px);
+  padding-bottom: clamp(56px, 8vw, 96px);
+  border-bottom: 1px solid var(--line);
+  background: radial-gradient(ellipse 70% 60% at 85% 50%, #241d14 0%, #090909 68%);
+}
+
+.spotlight-card {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 28px 40px;
+  padding: clamp(26px, 4vw, 48px);
+  background: #14120fc7;
+  border: 1px solid #ffffff1a;
+}
+
+.spotlight-copy {
+  max-width: 640px;
+}
+
+.spotlight-copy h2 {
+  font: 800 clamp(32px, 5.5vw, 68px)/.95 Manrope, sans-serif;
+  letter-spacing: -.05em;
+  margin: 14px 0 14px;
+}
+
+.spotlight-copy h2 em {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-style: italic;
+  font-weight: 600;
+  color: var(--gold);
+}
+
+.spotlight-copy p {
+  margin: 0;
+  color: #b4aea2;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.spotlight-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+
+.videography-page-main {
+  padding-top: clamp(92px, 11vw, 126px);
+  min-height: 100svh;
+}
+
+.videography-page-bar {
+  padding-top: 16px;
+  padding-bottom: 12px;
+}
+
+@media (max-width: 640px) {
+  .spotlight-actions {
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .spotlight-actions .round-link {
+    width: 100%;
+    justify-content: center;
+    gap: 10px;
+  }
+}
+
 

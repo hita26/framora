@@ -13,10 +13,13 @@ import { Header } from "./components/BrandHeader";
 import { HeroSlider } from "./components/HeroSlider";
 import { PhotoShowcase } from "./components/PhotoShowcase";
 import { CinematicCursor, StudioMarquee, useSmoothScroll } from "./components/StudioMotion";
-import { VideoModal, VideoShowcase } from "./components/VideoShowcase";
+import { VideoModal } from "./components/VideoShowcase";
 
 const ClientGallery = lazy(() =>
   import("./components/ClientGallery").then((m) => ({ default: m.ClientGallery }))
+);
+const VideographyPage = lazy(() =>
+  import("./components/VideographyPage").then((m) => ({ default: m.VideographyPage }))
 );
 const Admin = lazy(() =>
   import("./components/AdminPortal").then((m) => ({ default: m.Admin }))
@@ -236,10 +239,6 @@ function Home() {
     () => projects.filter((p) => p.mediaType === "photo"),
     [projects]
   );
-  const liveVideos = useMemo(
-    () => projects.filter((p) => (p.mediaType || "video") === "video"),
-    [projects]
-  );
 
   const content = useMemo(() => mergeSiteContent(settings), [settings]);
 
@@ -252,13 +251,46 @@ function Home() {
 
         <StudioMarquee items={content.marqueeItems} />
 
-        <VideoShowcase
-          liveVideos={liveVideos}
-          settings={settings}
-          onPlayVideo={setSelectedVideo}
-          selectedVideoOpen={Boolean(selectedVideo)}
-          copy={content.videography}
-        />
+        <section className="motion-spotlight section-wrap" id="videography">
+          <div className="spotlight-card reveal">
+            <div className="spotlight-copy">
+              <span className="eyebrow">
+                <i /> {content.videography.eyebrow || "01 / VIDEOGRAPHY & FILMS"}
+              </span>
+              <h2>
+                {content.videography.headingPrefix || "MOTION THAT"}{" "}
+                <em>{content.videography.headingAccent || "MOVES YOU."}</em>
+              </h2>
+              <p>
+                Explore 9 curated film folders — Car Delivery, Pre-Wedding, Cinematography, Promotional Reels, and more. Open any folder to watch inside.
+              </p>
+            </div>
+            <div className="spotlight-actions">
+              <Link to="/videography" className="round-link primary">
+                <Film size={15} /> OPEN VIDEOGRAPHY FOLDERS <ArrowUpRight size={16} />
+              </Link>
+              {settings.showreelUrl && (
+                <button
+                  type="button"
+                  className="round-link"
+                  onClick={() =>
+                    setSelectedVideo({
+                      id: "studio-showreel",
+                      title: "Framora Studio Showreel",
+                      category: "Cinematography",
+                      videoUrl: settings.showreelUrl,
+                      thumbnailUrl: settings.heroPosterUrl || "/showcase/cinema-frame.jpg",
+                      description:
+                        "Selected motion highlights across weddings, automotive deliveries, and commercial productions.",
+                    })
+                  }
+                >
+                  <Play size={14} /> WATCH SHOWREEL
+                </button>
+              )}
+            </div>
+          </div>
+        </section>
 
         <PhotoShowcase livePhotos={livePhotos} copy={content.photography} />
 
@@ -365,6 +397,7 @@ export default function App() {
     <Suspense fallback={<div className="loading-screen">FRAMORA / LOADING</div>}>
       <Routes>
         <Route path="/" element={<Home />} />
+        <Route path="/videography" element={<VideographyPage />} />
         <Route path="/gallery/:slug" element={<ClientGallery />} />
         <Route path="/admin/*" element={<Admin />} />
         <Route path="*" element={<NotFound />} />

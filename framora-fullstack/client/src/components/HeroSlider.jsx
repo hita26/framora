@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import { ArrowUpRight, Camera, ChevronLeft, ChevronRight, Film, Pause, Play } from "lucide-react";
 import { DEFAULT_HERO_SLIDES } from "../data/siteContent";
 import { useHeroParallax } from "./StudioMotion";
@@ -198,9 +199,9 @@ export function HeroSlider({ settings, heroCopy }) {
           <a href="#photography" className="discipline-pill">
             <Camera size={12} /> {heroCopy.badgeLeft}
           </a>
-          <a href="#videography" className="discipline-pill">
+          <Link to="/videography" className="discipline-pill">
             <Film size={12} /> {heroCopy.badgeRight}
-          </a>
+          </Link>
           {currentSlide?.tag && (
             <span className="hero-slide-tag" key={`tag-${activeIndex}`}>
               {currentSlide.tag}
@@ -236,9 +237,9 @@ export function HeroSlider({ settings, heroCopy }) {
             <a href="#photography" className="round-link primary">
               <Camera size={15} /> {heroCopy.primaryCta}
             </a>
-            <a href="#videography" className="round-link">
+            <Link to="/videography" className="round-link">
               <Play size={14} /> {heroCopy.secondaryCta} <ArrowUpRight size={16} />
-            </a>
+            </Link>
           </div>
         </div>
       </div>
