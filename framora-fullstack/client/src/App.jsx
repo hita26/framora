@@ -1,6 +1,6 @@
 import React, { Suspense, lazy, useEffect, useMemo, useState } from "react";
 import { Link, Route, Routes } from "react-router-dom";
-import { ArrowUpRight, Camera, Play, Sparkles } from "lucide-react";
+import { ArrowUpRight, Camera, Film, Play, Sparkles } from "lucide-react";
 import { api } from "./api";
 import { firebaseConfigured } from "./firebaseConfig";
 import { localStore } from "./data/localStore";
